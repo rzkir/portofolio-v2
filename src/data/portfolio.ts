@@ -24,11 +24,11 @@ export const socialLinks: SocialLink[] = [
   { label: "GitHub", href: "https://github.com/rzkir" },
   {
     label: "Instagram",
-    href: "https://www.instagram.com/rizkir.ts",
+    href: "https://www.instagram.com/rizkir.md",
   },
   {
     label: "TikTok",
-    href: "https://www.tiktok.com/@rzkir.ts",
+    href: "https://www.tiktok.com/@rizkir.md",
   },
   {
     label: "Facebook",
@@ -41,14 +41,14 @@ export const profileSocialLinks: ProfileSocialLink[] = [
   {
     id: "instagram",
     label: "Instagram",
-    href: "https://www.instagram.com/rizkir.ts",
-    handle: "@rizkir.ts",
+    href: "https://www.instagram.com/rizkir.md",
+    handle: "@rizkir.md",
   },
   {
     id: "tiktok",
     label: "TikTok",
-    href: "https://www.tiktok.com/@rzkir.ts",
-    handle: "@rzkir.ts",
+    href: "https://www.tiktok.com/@rizkir.md",
+    handle: "@rizkir.md",
   },
   {
     id: "linkedin",

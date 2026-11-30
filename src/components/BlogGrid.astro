@@ -15,6 +15,8 @@ const m = getMessages(getLocale(Astro));
 const cards = articles.map((article, index) =>
   mapArticleToCard(article, index, indexOffset),
 );
+const toggleClass =
+  "blog-archive__toggle h-auto rounded-full bg-transparent px-5 py-2 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground hover:bg-transparent hover:text-foreground";
 ---
 
 <div data-blog-archive data-archive-view data-view="list" class="blog-archive">
@@ -26,7 +28,7 @@ const cards = articles.map((article, index) =>
     <div
       role="group"
       aria-label={m.blogPage.viewAria}
-      class="flex gap-1 rounded-full border border-border p-1"
+      class="flex gap-1 rounded-full border border-border p-1.5"
     >
       <Button
         type="button"
@@ -36,7 +38,7 @@ const cards = articles.map((article, index) =>
         aria-pressed="false"
         data-cursor="focus"
         data-cursor-label="Grid"
-        class="blog-archive__toggle h-auto rounded-full bg-transparent px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground hover:bg-transparent hover:text-foreground"
+        class={toggleClass}
       >
         {m.blogPage.viewGrid}
       </Button>
@@ -48,7 +50,7 @@ const cards = articles.map((article, index) =>
         aria-pressed="true"
         data-cursor="focus"
         data-cursor-label="List"
-        class="blog-archive__toggle h-auto rounded-full bg-transparent px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground hover:bg-transparent hover:text-foreground"
+        class={toggleClass}
       >
         {m.blogPage.viewList}
       </Button>
@@ -72,7 +74,7 @@ const cards = articles.map((article, index) =>
             year={entry.year}
             image={entry.image}
             href={entry.href}
-            imageFit="cover"
+            imageFit="contain"
           />
         </FocusIn>
       ))
