@@ -1,5 +1,7 @@
 ---
 import SafeImage from "@/components/SafeImage.astro";
+import Button from "@/components/ui/button.astro";
+import { cn } from "@/lib/utiles";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/layouts/Header.astro";
 import Footer from "@/layouts/Footer.astro";
@@ -69,17 +71,19 @@ const ogImage = lead?.thumbnail;
         >
           {
             categories.map((category) => (
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="sm"
                 role="tab"
                 data-blog-filter={category}
                 aria-selected={category === "All" ? "true" : "false"}
-                class:list={[
-                  "transition-colors",
+                class={cn(
+                  "h-auto rounded-none bg-transparent px-0 py-0 font-mono text-xs tracking-[0.18em] hover:bg-transparent",
                   category === "All"
                     ? "text-foreground"
                     : "text-muted-foreground hover:text-foreground",
-                ]}
+                )}
               >
                 <span
                   data-blog-prefix
@@ -88,7 +92,7 @@ const ogImage = lead?.thumbnail;
                   —{" "}
                 </span>
                 {category === "All" ? m.blogPage.filterAll : category}
-              </button>
+              </Button>
             ))
           }
         </div>
@@ -103,19 +107,19 @@ const ogImage = lead?.thumbnail;
             data-blog-lead
             data-blog-category={getArticleCategory(lead)}
           >
-            <div class="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 py-10 md:grid-cols-12 md:gap-10 md:px-6 md:py-14">
+            <div class="mx-auto grid container grid-cols-1 gap-8 py-10 md:grid-cols-12 md:gap-10 md:py-14">
               <div class="md:col-span-7">
                 <a
                   href={`/blog/${lead.slug}`}
                   data-cursor="focus"
                   data-cursor-label="Read"
-                  class="group block overflow-hidden"
+                  class="group block bg-surface"
                 >
                   <SafeImage
                     src={lead.thumbnail}
                     alt={lead.title}
                     loading="eager"
-                    imgClass="aspect-4/3 w-full object-cover grayscale-[0.15] transition-all duration-700 ease-cinematic group-hover:scale-[1.02] group-hover:grayscale-0"
+                    imgClass="aspect-video w-full object-contain grayscale-[0.15] transition-[filter] duration-700 ease-cinematic group-hover:grayscale-0"
                   />
                 </a>
               </div>

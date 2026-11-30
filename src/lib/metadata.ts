@@ -46,6 +46,9 @@ export type PageMetadata = {
     description: string;
     url: string;
     image: string;
+    imageWidth: number | null;
+    imageHeight: number | null;
+    imageType: string | null;
     siteName: string;
     locale: string;
     localeAlternate: string;
@@ -97,6 +100,28 @@ function resolveSiteOrigin(site: URL | string | undefined): string {
 
 export function getDefaultOgImage(site: URL | string | undefined): string {
   return `${resolveSiteOrigin(site)}/og-default.jpg`;
+}
+
+function toShareImage(absoluteUrl: string): {
+  url: string;
+  width: number | null;
+  height: number | null;
+  type: string | null;
+} {
+  const upload = absoluteUrl.match(
+    /^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload)\/(.+)$/,
+  );
+  if (!upload) {
+    return { url: absoluteUrl, width: null, height: null, type: null };
+  }
+
+  const optimized = `${upload[1]}/c_fill,g_auto,w_1200,h_630,f_jpg,q_auto:good/${upload[2]}`;
+  return {
+    url: optimized,
+    width: 1200,
+    height: 630,
+    type: "image/jpeg",
+  };
 }
 
 function toAbsoluteUrl(site: URL | string | undefined, value: string): string {
@@ -177,7 +202,9 @@ export function resolvePageMetadata(input: PageMetadataInput): PageMetadata {
   const origin = resolveSiteOrigin(site);
   const path = normalizePath(pathname);
   const canonicalUrl = `${origin}${path === "/" ? "/" : path}`;
-  const image = toAbsoluteUrl(site, ogImage ?? getDefaultOgImage(site));
+  const image = toShareImage(
+    toAbsoluteUrl(site, ogImage ?? getDefaultOgImage(site)),
+  );
   const alternateLocale: Locale =
     LOCALES.find((item) => item !== locale) ?? "en";
 
@@ -197,7 +224,10 @@ export function resolvePageMetadata(input: PageMetadataInput): PageMetadata {
       title,
       description,
       url: canonicalUrl,
-      image,
+      image: image.url,
+      imageWidth: image.width,
+      imageHeight: image.height,
+      imageType: image.type,
       siteName: SITE_NAME,
       locale: OG_LOCALE[locale],
       localeAlternate: OG_LOCALE[alternateLocale],
@@ -206,7 +236,7 @@ export function resolvePageMetadata(input: PageMetadataInput): PageMetadata {
       card: "summary_large_image",
       title,
       description,
-      image,
+      image: image.url,
     },
     breadcrumbs,
     breadcrumbJsonLd: serializeBreadcrumbJsonLd(site, breadcrumbs),

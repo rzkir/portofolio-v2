@@ -1,5 +1,6 @@
 ---
 import FocusIn from "@/components/FocusIn.astro";
+import Button from "@/components/ui/button.astro";
 import Card from "@/components/ui/card.astro";
 import { getLocale, getMessages } from "@/lib/i18n";
 import { mapArticleToCard } from "@/service/blogs.service";
@@ -27,26 +28,30 @@ const cards = articles.map((article, index) =>
       aria-label={m.blogPage.viewAria}
       class="flex gap-1 rounded-full border border-border p-1"
     >
-      <button
+      <Button
         type="button"
+        variant="ghost"
+        size="sm"
         data-archive-view-btn="grid"
         aria-pressed="false"
         data-cursor="focus"
         data-cursor-label="Grid"
-        class="blog-archive__toggle rounded-full px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground transition-colors hover:text-foreground"
+        class="blog-archive__toggle h-auto rounded-full bg-transparent px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground hover:bg-transparent hover:text-foreground"
       >
         {m.blogPage.viewGrid}
-      </button>
-      <button
+      </Button>
+      <Button
         type="button"
+        variant="ghost"
+        size="sm"
         data-archive-view-btn="list"
         aria-pressed="true"
         data-cursor="focus"
         data-cursor-label="List"
-        class="blog-archive__toggle rounded-full px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground transition-colors hover:text-foreground"
+        class="blog-archive__toggle h-auto rounded-full bg-transparent px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground hover:bg-transparent hover:text-foreground"
       >
         {m.blogPage.viewList}
-      </button>
+      </Button>
     </div>
   </div>
 
@@ -67,6 +72,7 @@ const cards = articles.map((article, index) =>
             year={entry.year}
             image={entry.image}
             href={entry.href}
+            imageFit="cover"
           />
         </FocusIn>
       ))

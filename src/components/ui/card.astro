@@ -1,5 +1,6 @@
 ---
 import PreviewIcon from "@/components/svg/priview.astro";
+import Button from "@/components/ui/button.astro";
 import SafeImage from "@/components/SafeImage.astro";
 
 import { cn } from "@/lib/utiles";
@@ -20,7 +21,9 @@ const {
   categoryLabel = "",
   prompt,
   class: className,
+  imageFit = "cover",
 } = Astro.props;
+const fitContain = imageFit === "contain";
 const isSelect = variant === "select";
 const isSurface = variant === "surface";
 const viewsText =
@@ -34,6 +37,7 @@ const sharedClass = cn(
   "ui-card group",
   isSelect && "ui-card--select",
   isSurface && "ui-card--surface",
+  fitContain && "ui-card--contain",
   className,
 );
 const sharedLabel = isSelect
@@ -47,14 +51,18 @@ const sharedLabel = isSelect
       <slot />
     </div>
   ) : isSelect ? (
-    <button
+    <Button
       type="button"
+      variant="ghost"
       data-agent-category={category}
       data-agent-prompt={prompt}
       data-cursor="focus"
       data-cursor-label="Select"
       aria-label={sharedLabel}
-      class={sharedClass}
+      class={cn(
+        sharedClass,
+        "flex h-auto w-full flex-col items-stretch justify-start rounded-none px-0 py-0 text-left font-normal hover:bg-transparent active:scale-100",
+      )}
     >
       <div class="ui-card__body">
         {categoryLabel ? (
@@ -69,7 +77,7 @@ const sharedLabel = isSelect
           {description}
         </p>
       </div>
-    </button>
+    </Button>
   ) : (
     <a
       href={href}
@@ -79,12 +87,17 @@ const sharedLabel = isSelect
       aria-label={sharedLabel}
       class={sharedClass}
     >
-      <figure class="ui-card__thumb">
+      <figure class={cn("ui-card__thumb", fitContain && "bg-surface")}>
         <SafeImage
           src={image}
           alt=""
           class="size-full"
-          imgClass="size-full object-cover transition-transform duration-500 group-hover:scale-105"
+          imgClass={cn(
+            "size-full",
+            fitContain
+              ? "object-contain"
+              : "object-cover transition-transform duration-500 group-hover:scale-105",
+          )}
         />
       </figure>
 
@@ -308,11 +321,28 @@ const sharedLabel = isSelect
     background-color: color-mix(in oklch, var(--surface) 50%, transparent);
   }
 
+  :global([data-archive-view][data-view="list"]) .ui-card--contain .ui-card__thumb {
+    width: 7.5rem;
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+
+  @media (min-width: 640px) {
+    :global([data-archive-view][data-view="list"]) .ui-card--contain .ui-card__thumb {
+      width: 9rem;
+      height: auto;
+    }
+  }
+
   :global([data-archive-view][data-view="grid"]) .ui-card__thumb {
     aspect-ratio: 16 / 10;
     width: 100%;
     overflow: hidden;
     background-color: var(--surface);
+  }
+
+  :global([data-archive-view][data-view="grid"]) .ui-card--contain .ui-card__thumb {
+    aspect-ratio: 16 / 9;
   }
 
   :global([data-archive-view][data-view="grid"]) .ui-card__body {

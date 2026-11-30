@@ -5,6 +5,11 @@ import Footer from "@/layouts/Footer.astro";
 import FocusIn from "@/components/FocusIn.astro";
 import SafeImage from "@/components/SafeImage.astro";
 import ArrowLeft from "@/components/svg/arrow-left.astro";
+import LinkedIn from "@/components/svg/linkedin.astro";
+import WhatsApp from "@/components/svg/whatsapp.astro";
+import X from "@/components/svg/x.astro";
+import Facebook from "@/components/svg/facebook.astro";
+import Button from "@/components/ui/button.astro";
 import Typography from "@/components/ui/typography.astro";
 import { cn } from "@/lib/utiles";
 import { getLocale, getMessages } from "@/lib/i18n";
@@ -37,6 +42,18 @@ const published = formatBlogDate(article.createdAt, locale);
 const updated = formatBlogDate(article.updatedAt, locale);
 const showUpdated = article.updatedAt !== article.createdAt;
 const related = await getRelatedArticles(slug);
+const shareUrl = new URL(
+  `/blog/${slug}`,
+  Astro.site ?? "https://www.rizkiramadhan.biz.id",
+).href;
+const encodedShareUrl = encodeURIComponent(shareUrl);
+const encodedShareText = encodeURIComponent(article.title);
+const shareLinkedInHref = `https://www.linkedin.com/sharing/share-offsite/?url=${encodedShareUrl}`;
+const shareWhatsAppHref = `https://wa.me/?text=${encodeURIComponent(`${article.title} ${shareUrl}`)}`;
+const shareXHref = `https://twitter.com/intent/tweet?text=${encodedShareText}&url=${encodedShareUrl}`;
+const shareFacebookHref = `https://www.facebook.com/sharer/sharer.php?u=${encodedShareUrl}`;
+const shareIconClass =
+  "inline-flex size-11 shrink-0 items-center justify-center border border-border p-3 transition-colors hover:border-accent hover:text-accent";
 ---
 
 <Layout
@@ -144,6 +161,93 @@ const related = await getRelatedArticles(slug);
         </div>
       </div>
 
+      <section class="border-t border-border" aria-label={m.blogDetail.shareAria}>
+        <div
+          class="mx-auto flex container flex-col gap-6 px-4 py-10 md:px-6 md:py-12 lg:flex-row lg:items-center lg:justify-between"
+          data-blog-share
+          data-share-url={shareUrl}
+          data-share-title={article.title}
+          data-share-copied={m.blogDetail.shareCopied}
+        >
+          <div class="max-w-xl">
+            <p class="font-mono text-xs tracking-[0.24em] uppercase">
+              {m.blogDetail.shareEyebrow}
+            </p>
+            <p class="mt-3 font-display text-3xl italic leading-tight md:text-4xl">
+              {m.blogDetail.shareTitle}
+            </p>
+          </div>
+
+          <div class="flex shrink-0 flex-nowrap items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              data-share-native
+              data-cursor="focus"
+              data-cursor-label={m.blogDetail.shareNative}
+              hidden
+              class="h-11 rounded-none border-foreground bg-foreground px-4 font-mono text-xs tracking-[0.18em] text-background uppercase hover:border-accent hover:bg-accent hover:text-accent-foreground"
+            >
+              {m.blogDetail.shareNative}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              data-share-copy
+              data-cursor="focus"
+              data-cursor-label={m.blogDetail.shareCopy}
+              class="h-11 rounded-none border-foreground bg-foreground px-4 font-mono text-xs tracking-[0.18em] text-background uppercase hover:border-accent hover:bg-accent hover:text-accent-foreground"
+            >
+              <span data-share-copy-label>{m.blogDetail.shareCopy}</span>
+            </Button>
+            <a
+              href={shareWhatsAppHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={m.blogDetail.shareWhatsApp}
+              data-cursor="focus"
+              data-cursor-label={m.blogDetail.shareWhatsApp}
+              class={shareIconClass}
+            >
+              <WhatsApp size={16} />
+            </a>
+            <a
+              href={shareLinkedInHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={m.blogDetail.shareLinkedIn}
+              data-cursor="focus"
+              data-cursor-label={m.blogDetail.shareLinkedIn}
+              class={shareIconClass}
+            >
+              <LinkedIn size={16} />
+            </a>
+            <a
+              href={shareXHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={m.blogDetail.shareX}
+              data-cursor="focus"
+              data-cursor-label={m.blogDetail.shareX}
+              class={shareIconClass}
+            >
+              <X size={16} />
+            </a>
+            <a
+              href={shareFacebookHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={m.blogDetail.shareFacebook}
+              data-cursor="focus"
+              data-cursor-label={m.blogDetail.shareFacebook}
+              class={shareIconClass}
+            >
+              <Facebook size={16} />
+            </a>
+          </div>
+        </div>
+      </section>
+
       {
         related.length > 0 && (
           <section
@@ -248,11 +352,14 @@ const related = await getRelatedArticles(slug);
 
 <script>
   import { bindBackTab } from "@/lib/back-tab";
+  import { bindBlogShare } from "@/lib/blog-share";
 
   bindBackTab("blog-back-fab");
-  document.addEventListener("astro:page-load", () =>
-    bindBackTab("blog-back-fab"),
-  );
+  bindBlogShare();
+  document.addEventListener("astro:page-load", () => {
+    bindBackTab("blog-back-fab");
+    bindBlogShare();
+  });
 </script>
 
 <style is:global>

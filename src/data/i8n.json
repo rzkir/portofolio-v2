@@ -278,7 +278,17 @@
       "updated": "Diperbarui",
       "relatedTitle": "Lanjutkan membaca",
       "relatedAria": "Artikel terkait",
-      "colophon": "R. Ramadhan — Jurnal"
+      "colophon": "R. Ramadhan — Jurnal",
+      "shareAria": "Bagikan artikel",
+      "shareEyebrow": "Sebarkan",
+      "shareTitle": "Kirim entri ini ke seseorang.",
+      "shareCopy": "Salin tautan",
+      "shareCopied": "Tersalin",
+      "shareNative": "Bagikan",
+      "shareLinkedIn": "LinkedIn",
+      "shareWhatsApp": "WhatsApp",
+      "shareX": "X",
+      "shareFacebook": "Facebook"
     },
     "achievementsPage": {
       "eyebrow": "Arsip Kredensial / Achievements",
@@ -1515,7 +1525,17 @@
       "updated": "Updated",
       "relatedTitle": "Continue reading",
       "relatedAria": "Related articles",
-      "colophon": "R. Ramadhan — Journal"
+      "colophon": "R. Ramadhan — Journal",
+      "shareAria": "Share this article",
+      "shareEyebrow": "Share",
+      "shareTitle": "Pass this entry along.",
+      "shareCopy": "Copy link",
+      "shareCopied": "Copied",
+      "shareNative": "Share",
+      "shareLinkedIn": "LinkedIn",
+      "shareWhatsApp": "WhatsApp",
+      "shareX": "X",
+      "shareFacebook": "Facebook"
     },
     "achievementsPage": {
       "eyebrow": "Credentials Archive",
@@ -2752,7 +2772,17 @@
       "updated": "更新日",
       "relatedTitle": "続きを読む",
       "relatedAria": "関連記事",
-      "colophon": "R. Ramadhan — ジャーナル"
+      "colophon": "R. Ramadhan — ジャーナル",
+      "shareAria": "記事を共有",
+      "shareEyebrow": "共有",
+      "shareTitle": "この記事を誰かに送る。",
+      "shareCopy": "リンクをコピー",
+      "shareCopied": "コピーしました",
+      "shareNative": "共有する",
+      "shareLinkedIn": "LinkedIn",
+      "shareWhatsApp": "WhatsApp",
+      "shareX": "X",
+      "shareFacebook": "Facebook"
     },
     "achievementsPage": {
       "eyebrow": "資格アーカイブ",
