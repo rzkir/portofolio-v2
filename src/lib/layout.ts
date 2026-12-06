@@ -8,8 +8,6 @@ import { bindScrollTop } from "@/lib/scroll-top";
 
 import { bindTheme } from "@/lib/theme";
 
-import { initChatModal } from "@/service/modal-popup.service";
-
 export const SPLASH_INLINE_SCRIPT = `try {
   var isCrawler =
     /bot|crawl|spider|slurp|mediapartners|bingpreview|facebookexternalhit/i.test(
@@ -64,7 +62,6 @@ export function createGtmInlineScript(gtmId: string): string {
 function initThemeAndLang(): void {
   bindTheme();
   bindLang();
-  initChatModal();
   bindScrollTop();
   bindImageCorruptFallback();
 }

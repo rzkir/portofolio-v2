@@ -6,6 +6,7 @@ import {
   GOOGLE_TAG_MANAGER_ID,
 } from "astro:env/server";
 
+import { cloudinary } from "@/lib/cloudnary";
 import type { Locale, Messages } from "@/lib/i18n";
 
 import { LOCALES } from "@/lib/i18n";
@@ -108,14 +109,14 @@ function toShareImage(absoluteUrl: string): {
   height: number | null;
   type: string | null;
 } {
-  const upload = absoluteUrl.match(
-    /^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload)\/(.+)$/,
-  );
-  if (!upload) {
+  if (!absoluteUrl.includes("/image/upload/")) {
     return { url: absoluteUrl, width: null, height: null, type: null };
   }
 
-  const optimized = `${upload[1]}/c_fill,g_auto,w_1200,h_630,f_jpg,q_auto:good/${upload[2]}`;
+  const optimized = cloudinary(
+    absoluteUrl,
+    "c_fill,g_auto,w_1200,h_630,f_jpg,q_auto:good",
+  );
   return {
     url: optimized,
     width: 1200,

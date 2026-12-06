@@ -137,7 +137,9 @@ function createToastElement(
 }
 
 function trimStack(viewport: HTMLElement): void {
-  const items = viewport.querySelectorAll<HTMLElement>("[data-notification-id]");
+  const items = viewport.querySelectorAll<HTMLElement>(
+    "[data-notification-id]",
+  );
   const excess = items.length - MAX_VISIBLE;
   if (excess <= 0) return;
 
@@ -149,7 +151,9 @@ function trimStack(viewport: HTMLElement): void {
 }
 
 export function bindNotifications(root: ParentNode = document): void {
-  const viewport = root.querySelector<HTMLElement>("[data-notification-viewport]");
+  const viewport = root.querySelector<HTMLElement>(
+    "[data-notification-viewport]",
+  );
   const template = root.getElementById(
     NOTIFICATION_TEMPLATE_ID,
   ) as HTMLTemplateElement | null;

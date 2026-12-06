@@ -2,7 +2,6 @@
 import ImageCorrupt from "@/components/ImageCorrupt.astro";
 import ScrollToTop from "@/components/ScrollToTop.astro";
 import Announcement from "@/layouts/announcement.astro";
-import NotificationContext from "@/layouts/NotificationContext.astro";
 import SplashScreen from "@/components/SplashScreen.astro";
 import { FORCE_MOTION_INLINE_SCRIPT } from "@/lib/force-motion";
 import {
@@ -184,7 +183,6 @@ const sitemapUrl = new URL("/sitemap.xml", siteOrigin).href;
       </noscript>
     )}
     <SplashScreen />
-    <NotificationContext />
     <Announcement />
     <slot />
     <ScrollToTop />

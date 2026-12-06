@@ -106,11 +106,17 @@ function updateCounts() {
   const archiveCount = document.getElementById("guest-notes-archive-count");
 
   if (countEl) {
-    countEl.textContent = labels.notesCount.replace("{count}", String(notes.length));
+    countEl.textContent = labels.notesCount.replace(
+      "{count}",
+      String(notes.length),
+    );
   }
   if (heroIndex) heroIndex.textContent = pad2(notes.length);
   if (archiveCount) {
-    archiveCount.textContent = labels.archiveNo.replace("{count}", pad3(notes.length));
+    archiveCount.textContent = labels.archiveNo.replace(
+      "{count}",
+      pad3(notes.length),
+    );
   }
 }
 
@@ -218,10 +224,18 @@ function readBootstrap(): { notes: GuestNote[]; labels: GuestNotesLabels } {
 }
 
 function populateEditDialog(note: GuestNote) {
-  const idInput = document.getElementById("noted-edit-id") as HTMLInputElement | null;
-  const nameInput = document.getElementById("noted-edit-name") as HTMLInputElement | null;
-  const providerInput = document.getElementById("noted-edit-provider") as HTMLSelectElement | null;
-  const messageInput = document.getElementById("noted-edit-message") as HTMLTextAreaElement | null;
+  const idInput = document.getElementById(
+    "noted-edit-id",
+  ) as HTMLInputElement | null;
+  const nameInput = document.getElementById(
+    "noted-edit-name",
+  ) as HTMLInputElement | null;
+  const providerInput = document.getElementById(
+    "noted-edit-provider",
+  ) as HTMLSelectElement | null;
+  const messageInput = document.getElementById(
+    "noted-edit-message",
+  ) as HTMLTextAreaElement | null;
   const countEl = document.getElementById("noted-edit-message-count");
   const errorEl = document.getElementById("noted-edit-error");
 
@@ -242,10 +256,14 @@ function bindEditDialog() {
   const form = document.getElementById("noted-edit-form");
   if (!form || form.dataset.bound === "true") return;
 
-  const messageInput = document.getElementById("noted-edit-message") as HTMLTextAreaElement | null;
+  const messageInput = document.getElementById(
+    "noted-edit-message",
+  ) as HTMLTextAreaElement | null;
   const countEl = document.getElementById("noted-edit-message-count");
   const errorEl = document.getElementById("noted-edit-error");
-  const submitBtn = document.getElementById("noted-edit-submit") as HTMLButtonElement | null;
+  const submitBtn = document.getElementById(
+    "noted-edit-submit",
+  ) as HTMLButtonElement | null;
   const submitLabel = submitBtn?.querySelector<HTMLElement>(
     "[data-noted-edit-submit-label]",
   );
@@ -278,11 +296,18 @@ function bindEditDialog() {
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
 
-    const idInput = document.getElementById("noted-edit-id") as HTMLInputElement | null;
-    const nameInput = document.getElementById("noted-edit-name") as HTMLInputElement | null;
-    const providerInput = document.getElementById("noted-edit-provider") as HTMLSelectElement | null;
+    const idInput = document.getElementById(
+      "noted-edit-id",
+    ) as HTMLInputElement | null;
+    const nameInput = document.getElementById(
+      "noted-edit-name",
+    ) as HTMLInputElement | null;
+    const providerInput = document.getElementById(
+      "noted-edit-provider",
+    ) as HTMLSelectElement | null;
 
-    if (!idInput || !nameInput || !providerInput || !messageInput || !errorEl) return;
+    if (!idInput || !nameInput || !providerInput || !messageInput || !errorEl)
+      return;
 
     const id = idInput.value.trim();
     const name = nameInput.value.trim();
@@ -326,7 +351,9 @@ function bindEditDialog() {
       void refreshGuestNotes();
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : "Gagal memperbarui catatan. Coba lagi.";
+        error instanceof Error
+          ? error.message
+          : "Gagal memperbarui catatan. Coba lagi.";
       errorEl.textContent = message;
       errorEl.classList.remove("hidden");
       toast.error("Gagal memperbarui", message);
@@ -423,12 +450,20 @@ export function initGuestNotes(
 
   notes = initialNotes;
 
-  const nameInput = document.getElementById("guest-name") as HTMLInputElement | null;
-  const providerInput = document.getElementById("guest-provider") as HTMLSelectElement | null;
-  const messageInput = document.getElementById("guest-message") as HTMLTextAreaElement | null;
+  const nameInput = document.getElementById(
+    "guest-name",
+  ) as HTMLInputElement | null;
+  const providerInput = document.getElementById(
+    "guest-provider",
+  ) as HTMLSelectElement | null;
+  const messageInput = document.getElementById(
+    "guest-message",
+  ) as HTMLTextAreaElement | null;
   const errorEl = document.getElementById("guest-notes-error");
   const countEl = document.getElementById("guest-message-count");
-  const submitBtn = form?.querySelector("button[type='submit']") as HTMLButtonElement | null;
+  const submitBtn = form?.querySelector(
+    "button[type='submit']",
+  ) as HTMLButtonElement | null;
   const submitLabel = submitBtn?.querySelector<HTMLElement>(
     "[data-guest-notes-submit-label]",
   );
@@ -451,7 +486,8 @@ export function initGuestNotes(
   form.dataset.bound = "true";
 
   messageInput?.addEventListener("input", () => {
-    if (countEl && messageInput) countEl.textContent = `${messageInput.value.length}/280`;
+    if (countEl && messageInput)
+      countEl.textContent = `${messageInput.value.length}/280`;
   });
 
   form.addEventListener("submit", async (event) => {
@@ -512,7 +548,9 @@ export function initGuestNotes(
       void refreshGuestNotes();
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : "Gagal mengirim catatan. Coba lagi.";
+        error instanceof Error
+          ? error.message
+          : "Gagal mengirim catatan. Coba lagi.";
       errorEl.textContent = message;
       errorEl.classList.remove("hidden");
       toast.error("Gagal mengirim", message);

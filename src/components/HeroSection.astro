@@ -1,8 +1,7 @@
 ---
-import CvDialog from "@/components/CvDialog.astro";
-
+import CvDialog from "@/components/dialog/dialog.cv.astro";
+import { cloudinary } from "@/lib/cloudnary";
 import { getLocale, getMessages } from "@/lib/i18n";
-
 import { fetchProjectsPage } from "@/utils/FetchProjects";
 
 const locale = getLocale(Astro);
@@ -13,13 +12,6 @@ type Tile = {
   src: string;
   full: string;
 };
-
-function cloudinary(url: string, transform: string): string {
-  const marker = "/image/upload/";
-  const index = url.indexOf(marker);
-  if (index === -1) return url;
-  return `${url.slice(0, index + marker.length)}${transform}/${url.slice(index + marker.length)}`;
-}
 
 function toTile(item: { title: string; thumbnail?: string }): Tile | null {
   if (!item.thumbnail) return null;
@@ -73,7 +65,7 @@ const columns = durations.map((duration, index) => ({
 <section
   data-hero
   data-close-label={m.home.tileClose}
-  class="hero-wall relative h-auto min-h-180 overflow-hidden md:h-210 flex items-center justify-center"
+  class="hero-wall relative flex min-h-svh w-full flex-col justify-end overflow-hidden pt-28 pb-14 sm:justify-center sm:pt-32 sm:pb-16 md:min-h-212.5 md:pt-36 md:pb-24"
 >
   {columns.some((column) => column.tiles.length > 0) && (
     <div class="hero-wall-scene absolute flex gap-5.5">
@@ -124,22 +116,22 @@ const columns = durations.map((duration, index) => ({
   <div class="hero-wall-fade" aria-hidden="true"></div>
   <div class="hero-wall-bottom" aria-hidden="true"></div>
 
-  <div class="pointer-events-none relative z-10 mx-auto container px-4 md:px-6 [&_a]:pointer-events-auto [&_button]:pointer-events-auto">
-    <p class="hero-rise mb-6 inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">
-      <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-foreground"></span>
-      {m.home.badge}
+  <div class="pointer-events-none relative z-10 mx-auto w-full container px-4 md:px-6 [&_a]:pointer-events-auto [&_button]:pointer-events-auto">
+    <p class="hero-rise mb-5 inline-flex max-w-full items-center gap-2 rounded-full border border-border px-3 py-1 text-xs text-muted-foreground sm:mb-6">
+      <span class="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-foreground"></span>
+      <span class="min-w-0">{m.home.badge}</span>
     </p>
-    <h1 class="hero-rise text-[clamp(2.75rem,8vw,76px)] font-normal leading-[0.98] tracking-[-0.04em] [animation-delay:80ms]">
+    <h1 class="hero-rise max-w-full text-[clamp(2.25rem,11vw,4.75rem)] font-normal leading-[0.98] tracking-[-0.04em] text-balance [animation-delay:80ms]">
       Rizki Ramadhan
       <br />
       <span class="text-muted-foreground">{m.home.title}.</span>
     </h1>
-    <p class="hero-rise mt-10 max-w-130 text-lg leading-[1.65] text-muted-foreground [animation-delay:120ms]">
+    <p class="hero-rise mt-6 max-w-130 text-base leading-[1.65] text-pretty text-muted-foreground sm:mt-8 sm:text-lg md:mt-10 [animation-delay:120ms]">
       {m.home.introBefore}{" "}
       <span class="text-foreground">{m.home.introEmphasis}</span>{" "}
       {m.home.introAfter}
     </p>
-    <div class="hero-rise mt-8 flex items-center gap-3 [animation-delay:220ms]">
+    <div class="hero-rise mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 sm:mt-8 [animation-delay:220ms]">
       <a
         href="#kontak"
         data-cursor="focus"
@@ -171,16 +163,16 @@ const columns = durations.map((duration, index) => ({
     hidden
     role="dialog"
     aria-modal="true"
-    class="fixed inset-0 z-100 grid cursor-zoom-out place-items-center bg-background/90 p-6 backdrop-blur-sm md:p-10"
+    class="fixed inset-0 z-100 flex cursor-zoom-out flex-col items-center justify-center gap-4 bg-background/90 p-4 backdrop-blur-sm sm:p-8"
   >
     <img
       data-hero-lightbox-img
       alt=""
-      class="max-h-[85vh] max-w-[90vw] rounded-xl shadow-2xl ring-1 ring-border"
+      class="max-h-[75vh] w-auto max-w-[92vw] rounded-xl shadow-2xl ring-1 ring-border"
     />
     <p
       data-hero-lightbox-caption
-      class="mt-4 text-sm text-muted-foreground"
+      class="max-w-[92vw] text-center text-sm text-muted-foreground"
     ></p>
   </div>
 </section>

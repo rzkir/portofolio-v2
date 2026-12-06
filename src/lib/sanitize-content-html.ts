@@ -44,16 +44,19 @@ export function sanitizeContentHtml(html: string): string {
 /** Turn plain CLI lines into semantic markup for styling. */
 export function enhanceContentHtml(html: string): string {
   return html
-    .replace(/<p\b([^>]*)>([\s\S]*?)<\/p>/gi, (match, _attrs, inner: string) => {
-      const text = stripInvisibleMarkup(inner);
-      if (!text) return "";
+    .replace(
+      /<p\b([^>]*)>([\s\S]*?)<\/p>/gi,
+      (match, _attrs, inner: string) => {
+        const text = stripInvisibleMarkup(inner);
+        if (!text) return "";
 
-      if (isPlainInner(inner) && isCommandText(text)) {
-        return `<pre class="prose-editorial__code"><code>${escapeHtml(text)}</code></pre>`;
-      }
+        if (isPlainInner(inner) && isCommandText(text)) {
+          return `<pre class="prose-editorial__code"><code>${escapeHtml(text)}</code></pre>`;
+        }
 
-      return match;
-    })
+        return match;
+      },
+    )
     .trim();
 }
 
