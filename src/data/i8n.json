@@ -116,9 +116,40 @@
       "title": "Fullstack Developer",
       "introLabel": "Perkenalan",
       "intro": "Membangun kode yang bersih dan antarmuka yang intuitif, dengan fokus kuat pada performa, responsivitas, dan pengalaman pengguna.",
-      "aboutLabel": "Siapa saya?",
-      "aboutTitle": "Merangkai kode yang berpusat pada manusia di dunia mesin.",
-      "aboutBody": "Fullstack Developer dengan pengalaman lebih dari 3 tahun dalam mengembangkan aplikasi web dan mobile. Terbiasa membangun website dan aplikasi dari konsep hingga deployment, dengan fokus kuat pada performa, responsivitas, dan pengalaman pengguna. Mahir debugging, optimasi aplikasi, dan menghadirkan solusi digital yang efisien sesuai kebutuhan klien.",
+      "introBefore": "Membangun kode yang bersih dan antarmuka yang intuitif,",
+      "introEmphasis": "dengan fokus kuat pada performa,",
+      "introAfter": "responsivitas, dan pengalaman pengguna.",
+      "viewWorks": "Lihat karya →",
+      "heroYears": "thn pengalaman",
+      "place": "Bogor, Indonesia (UTC+7).",
+      "clickHint": "Klik jendela mana saja",
+      "tileClose": "Tutup · Esc",
+      "aboutLabel": "Tentang",
+      "aboutTitle": "Merangkai kode yang berpusat pada manusia",
+      "aboutTitleMuted": "di dunia mesin.",
+      "aboutLead": "Fullstack Developer dengan pengalaman lebih dari 3 tahun dalam mengembangkan aplikasi web dan mobile.",
+      "aboutBody": "Terbiasa membangun website dan aplikasi dari konsep hingga deployment, dengan fokus kuat pada performa, responsivitas, dan pengalaman pengguna. Mahir debugging, optimasi aplikasi, dan menghadirkan solusi digital yang efisien sesuai kebutuhan klien.",
+      "photoRole": "Fullstack Developer · Bogor, ID",
+      "principles": [
+        {
+          "title": "Dari konsep sampai rilis",
+          "desc": "Membangun website dan aplikasi utuh, dari ide awal sampai siap dipakai."
+        },
+        {
+          "title": "Performa yang terasa",
+          "desc": "Debugging dan optimasi supaya aplikasi tetap cepat, responsif, dan efisien."
+        },
+        {
+          "title": "Manusia di depan mesin",
+          "desc": "Setiap keputusan teknis diukur dari pengalaman orang yang memakainya."
+        }
+      ],
+      "metaLocation": "Lokasi",
+      "metaLocationValue": "Bogor, Indonesia",
+      "metaTimezone": "Zona waktu",
+      "metaTimezoneValue": "UTC+7",
+      "metaAvailability": "Ketersediaan",
+      "metaAvailabilityValue": "Terbuka untuk proyek",
       "statExperience": "Pengalaman",
       "statProjects": "Proyek selesai",
       "statCerts": "Sertifikasi",
@@ -145,9 +176,13 @@
       "views": "{count} dilihat"
     },
     "career": {
-      "eyebrow": "Pengalaman / 06",
-      "positions": "{count} Posisi",
-      "title": "Jejak karier yang terukur — dari pengalaman kerja hingga klien independen."
+      "eyebrow": "Pengalaman",
+      "positions": "{count} posisi",
+      "title": "Jejak karier.",
+      "titleLead": "Jejak",
+      "titleMuted": "karier",
+      "summary": "Dari pengembangan produk hingga kolaborasi bersama klien independen.",
+      "active": "Aktif"
     },
     "achievementsSection": {
       "eyebrow": "Kredensial / 07",
@@ -1363,9 +1398,40 @@
       "title": "Fullstack Developer",
       "introLabel": "Introduction",
       "intro": "Building clean code and intuitive interfaces, with a strong focus on performance, responsiveness, and user experience.",
-      "aboutLabel": "Who am I?",
-      "aboutTitle": "Crafting human-centric code in a machine world.",
-      "aboutBody": "Fullstack Developer with more than 3 years of experience building web and mobile applications. Experienced in taking websites and apps from concept to deployment, with a strong focus on performance, responsiveness, and user experience. Skilled in debugging, optimization, and delivering efficient digital solutions tailored to client needs.",
+      "introBefore": "Building clean code and intuitive interfaces,",
+      "introEmphasis": "with a strong focus on performance,",
+      "introAfter": "responsiveness, and user experience.",
+      "viewWorks": "View works →",
+      "heroYears": "yrs experience",
+      "place": "Bogor, Indonesia (UTC+7).",
+      "clickHint": "Click any window",
+      "tileClose": "Close · Esc",
+      "aboutLabel": "About",
+      "aboutTitle": "Crafting human-centric code",
+      "aboutTitleMuted": "in a machine world.",
+      "aboutLead": "Fullstack Developer with more than 3 years of experience building web and mobile applications.",
+      "aboutBody": "Experienced in taking websites and apps from concept to deployment, with a strong focus on performance, responsiveness, and user experience. Skilled in debugging, optimization, and delivering efficient digital solutions tailored to client needs.",
+      "photoRole": "Fullstack Developer · Bogor, ID",
+      "principles": [
+        {
+          "title": "From concept to release",
+          "desc": "Building complete websites and apps, from the first idea through to something people can use."
+        },
+        {
+          "title": "Performance you can feel",
+          "desc": "Debugging and optimization so the product stays fast, responsive, and efficient."
+        },
+        {
+          "title": "People before the machine",
+          "desc": "Technical choices are judged by the experience of the person using them."
+        }
+      ],
+      "metaLocation": "Location",
+      "metaLocationValue": "Bogor, Indonesia",
+      "metaTimezone": "Timezone",
+      "metaTimezoneValue": "UTC+7",
+      "metaAvailability": "Availability",
+      "metaAvailabilityValue": "Open for projects",
       "statExperience": "Experience",
       "statProjects": "Projects delivered",
       "statCerts": "Certifications",
@@ -1392,9 +1458,13 @@
       "views": "{count} views"
     },
     "career": {
-      "eyebrow": "Experience / 06",
-      "positions": "{count} Roles",
-      "title": "A measured career path — from work experience to independent clients."
+      "eyebrow": "Experience",
+      "positions": "{count} roles",
+      "title": "Career path.",
+      "titleLead": "Career",
+      "titleMuted": "path",
+      "summary": "From product development to collaborations with independent clients.",
+      "active": "Active"
     },
     "achievementsSection": {
       "eyebrow": "Credentials / 07",
@@ -2610,9 +2680,40 @@
       "title": "フルスタック開発者",
       "introLabel": "はじめに",
       "intro": "クリーンなコードと直感的なインターフェースを構築し、パフォーマンス、レスポンシブ対応、ユーザー体験に強く注力しています。",
+      "introBefore": "クリーンなコードと直感的なインターフェースを構築し、",
+      "introEmphasis": "パフォーマンスに強く注力しながら、",
+      "introAfter": "レスポンシブ対応とユーザー体験を大切にしています。",
+      "viewWorks": "作品を見る →",
+      "heroYears": "年の経験",
+      "place": "インドネシア・ボゴール（UTC+7）",
+      "clickHint": "ウィンドウをクリック",
+      "tileClose": "閉じる · Esc",
       "aboutLabel": "私について",
-      "aboutTitle": "機械の世界で、人間中心のコードを紡ぐ。",
-      "aboutBody": "Webおよびモバイルアプリケーションの開発経験が3年以上あるフルスタック開発者です。コンセプトからデプロイまで、Webサイトやアプリを一貫して構築してきました。パフォーマンス、レスポンシブ対応、ユーザー体験に強く注力しています。デバッグ、最適化、クライアントのニーズに合わせた効率的なデジタルソリューションの提供に長けています。",
+      "aboutTitle": "人間中心のコードを紡ぐ",
+      "aboutTitleMuted": "機械の世界で。",
+      "aboutLead": "Webおよびモバイルアプリケーションの開発経験が3年以上あるフルスタック開発者です。",
+      "aboutBody": "コンセプトからデプロイまで、Webサイトやアプリを一貫して構築してきました。パフォーマンス、レスポンシブ対応、ユーザー体験に強く注力しています。デバッグ、最適化、クライアントのニーズに合わせた効率的なデジタルソリューションの提供に長けています。",
+      "photoRole": "フルスタック開発者 · ボゴール, ID",
+      "principles": [
+        {
+          "title": "構想からリリースまで",
+          "desc": "最初のアイデアから、実際に使える状態まで、Webサイトとアプリを一貫して構築します。"
+        },
+        {
+          "title": "体感できるパフォーマンス",
+          "desc": "デバッグと最適化で、速く、レスポンシブで、効率的なまま保ちます。"
+        },
+        {
+          "title": "機械より人",
+          "desc": "技術的な判断は、使う人の体験で測ります。"
+        }
+      ],
+      "metaLocation": "所在地",
+      "metaLocationValue": "インドネシア・ボゴール",
+      "metaTimezone": "タイムゾーン",
+      "metaTimezoneValue": "UTC+7",
+      "metaAvailability": "対応状況",
+      "metaAvailabilityValue": "案件受付中",
       "statExperience": "経験",
       "statProjects": "納品プロジェクト",
       "statCerts": "認定資格",
@@ -2639,9 +2740,13 @@
       "views": "{count} 回表示"
     },
     "career": {
-      "eyebrow": "経験 / 06",
-      "positions": "{count} 件のポジション",
-      "title": "職務経験から独立クライアントまで — 着実に積み上げたキャリア。"
+      "eyebrow": "経験",
+      "positions": "{count} 件",
+      "title": "キャリアの軌跡。",
+      "titleLead": "キャリア",
+      "titleMuted": "の軌跡",
+      "summary": "プロダクト開発から、独立クライアントとの協業まで。",
+      "active": "在籍中"
     },
     "achievementsSection": {
       "eyebrow": "資格 / 07",

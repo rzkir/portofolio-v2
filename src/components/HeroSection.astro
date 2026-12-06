@@ -1,0 +1,286 @@
+---
+import CvDialog from "@/components/CvDialog.astro";
+
+import { getLocale, getMessages } from "@/lib/i18n";
+
+import { fetchProjectsPage } from "@/utils/FetchProjects";
+
+const locale = getLocale(Astro);
+const m = getMessages(locale);
+
+type Tile = {
+  title: string;
+  src: string;
+  full: string;
+};
+
+function cloudinary(url: string, transform: string): string {
+  const marker = "/image/upload/";
+  const index = url.indexOf(marker);
+  if (index === -1) return url;
+  return `${url.slice(0, index + marker.length)}${transform}/${url.slice(index + marker.length)}`;
+}
+
+function toTile(item: { title: string; thumbnail?: string }): Tile | null {
+  if (!item.thumbnail) return null;
+  return {
+    title: item.title,
+    src: cloudinary(item.thumbnail, "c_fill,g_auto,w_960,h_600,q_auto,f_auto"),
+    full: cloudinary(item.thumbnail, "c_limit,w_1600,q_auto,f_auto"),
+  };
+}
+
+let tiles: Tile[] = [];
+
+try {
+  const first = await Promise.race([
+    fetchProjectsPage({ page: 1 }),
+    new Promise<never>((_, reject) => {
+      setTimeout(() => reject(new Error("hero tiles timeout")), 2500);
+    }),
+  ]);
+  const seen = new Set<string>();
+  tiles = first.data.flatMap((item) => {
+    const tile = toTile(item as { title: string; thumbnail?: string });
+    if (!tile || seen.has(tile.src)) return [];
+    seen.add(tile.src);
+    return [tile];
+  });
+} catch (error) {
+  console.error("Hero tiles failed to load:", error);
+}
+
+const durations = [80, 91, 102, 113, 124];
+const startLabel = m.common.startProject.replace(/\s*→\s*$/u, "");
+const cvLabel = m.common.viewCv.replace(/\s*→\s*$/u, "");
+
+function columnSet(list: Tile[]): Tile[] {
+  if (list.length === 0) return [];
+  const set: Tile[] = [];
+  while (set.length < 8) set.push(...list);
+  return set;
+}
+
+const columns = durations.map((duration, index) => ({
+  duration,
+  down: index % 2 === 1,
+  tiles: columnSet(
+    tiles.filter((_, tileIndex) => tileIndex % durations.length === index),
+  ),
+}));
+---
+
+<section
+  data-hero
+  data-close-label={m.home.tileClose}
+  class="hero-wall relative h-auto min-h-180 overflow-hidden md:h-210 flex items-center justify-center"
+>
+  {columns.some((column) => column.tiles.length > 0) && (
+    <div class="hero-wall-scene absolute flex gap-5.5">
+      {columns
+        .filter((column) => column.tiles.length > 0)
+        .map((column, columnIndex) => (
+          <div
+            class:list={["hero-wall-col", columnIndex > 1 && "max-md:hidden"]}
+          >
+            <div
+              class:list={["hero-wall-track", column.down && "is-down"]}
+              style={`--wall-duration: ${column.duration}s`}
+            >
+              {[false, true].map((hidden) => (
+                <div
+                  class="hero-wall-set"
+                  aria-hidden={hidden ? "true" : undefined}
+                >
+                  {column.tiles.map((tile) => (
+                    <button
+                      type="button"
+                      data-hero-tile
+                      data-src={tile.src}
+                      data-full={tile.full}
+                      data-title={tile.title}
+                      aria-label={hidden ? undefined : tile.title}
+                      tabindex={hidden ? -1 : 0}
+                      class="hero-wall-tile"
+                    >
+                      <img
+                        src={tile.src}
+                        alt=""
+                        width="960"
+                        height="600"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </button>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+    </div>
+  )}
+
+  <div class="hero-wall-fade" aria-hidden="true"></div>
+  <div class="hero-wall-bottom" aria-hidden="true"></div>
+
+  <div class="pointer-events-none relative z-10 mx-auto container px-4 md:px-6 [&_a]:pointer-events-auto [&_button]:pointer-events-auto">
+    <p class="hero-rise mb-6 inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">
+      <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-foreground"></span>
+      {m.home.badge}
+    </p>
+    <h1 class="hero-rise text-[clamp(2.75rem,8vw,76px)] font-normal leading-[0.98] tracking-[-0.04em] [animation-delay:80ms]">
+      Rizki Ramadhan
+      <br />
+      <span class="text-muted-foreground">{m.home.title}.</span>
+    </h1>
+    <p class="hero-rise mt-10 max-w-130 text-lg leading-[1.65] text-muted-foreground [animation-delay:120ms]">
+      {m.home.introBefore}{" "}
+      <span class="text-foreground">{m.home.introEmphasis}</span>{" "}
+      {m.home.introAfter}
+    </p>
+    <div class="hero-rise mt-8 flex items-center gap-3 [animation-delay:220ms]">
+      <a
+        href="#kontak"
+        data-cursor="focus"
+        data-cursor-label="Email"
+        class="rounded-full bg-foreground px-5 py-3 text-sm font-medium text-background transition hover:opacity-90"
+      >
+        {startLabel}
+      </a>
+      <CvDialog>
+        <button
+          slot="trigger"
+          type="button"
+          data-dialog-open="cv-dialog"
+          data-cursor="focus"
+          data-cursor-label="View"
+          class="group px-2 text-sm text-muted-foreground hover:text-foreground"
+        >
+          {cvLabel}
+          <span class="inline-block transition group-hover:translate-x-0.5">
+            →
+          </span>
+        </button>
+      </CvDialog>
+    </div>
+  </div>
+
+  <div
+    data-hero-lightbox
+    hidden
+    role="dialog"
+    aria-modal="true"
+    class="fixed inset-0 z-100 grid cursor-zoom-out place-items-center bg-background/90 p-6 backdrop-blur-sm md:p-10"
+  >
+    <img
+      data-hero-lightbox-img
+      alt=""
+      class="max-h-[85vh] max-w-[90vw] rounded-xl shadow-2xl ring-1 ring-border"
+    />
+    <p
+      data-hero-lightbox-caption
+      class="mt-4 text-sm text-muted-foreground"
+    ></p>
+  </div>
+</section>
+
+<script>
+  function bindHero(root: HTMLElement) {
+    if (root.dataset.bound === "true") return;
+    root.dataset.bound = "true";
+
+    const closeLabel = root.dataset.closeLabel ?? "";
+    const lightbox = root.querySelector<HTMLElement>("[data-hero-lightbox]");
+    const image = root.querySelector<HTMLImageElement>(
+      "[data-hero-lightbox-img]",
+    );
+    const caption = root.querySelector<HTMLElement>(
+      "[data-hero-lightbox-caption]",
+    );
+
+    const close = () => {
+      if (!lightbox) return;
+      lightbox.hidden = true;
+      document.body.style.overflow = "";
+    };
+
+    root.querySelectorAll<HTMLElement>(".hero-wall-col").forEach((column) => {
+      const sets = [...column.querySelectorAll<HTMLElement>(".hero-wall-set")];
+      const primary = sets[0];
+      if (!primary) return;
+      const seeds = [...primary.children];
+      if (seeds.length === 0) return;
+
+      let guard = 0;
+      while (primary.offsetHeight < column.clientHeight + 8 && guard < 24) {
+        seeds.forEach((node) => {
+          sets.forEach((set) => set.appendChild(node.cloneNode(true)));
+        });
+        guard += 1;
+      }
+
+      sets[1]
+        ?.querySelectorAll<HTMLButtonElement>("button")
+        .forEach((button) => {
+          button.tabIndex = -1;
+        });
+
+      const track = column.querySelector<HTMLElement>(".hero-wall-track");
+      const shift = Math.ceil(primary.getBoundingClientRect().height);
+      if (track && shift > 0) {
+        track.style.setProperty("--wall-shift", `${shift}px`);
+      }
+    });
+    root.classList.add("is-ready");
+
+    const counters = [...root.querySelectorAll<HTMLElement>("[data-count]")];
+    if (counters.length > 0) {
+      const reduced = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      const started = performance.now();
+      const tick = (now: number) => {
+        const progress = reduced ? 1 : Math.min(1, (now - started) / 1400);
+        const eased = 1 - (1 - progress) ** 3;
+        for (const node of counters) {
+          const target = Number(node.dataset.count ?? 0);
+          node.textContent = String(Math.round(target * eased));
+        }
+        if (progress < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+
+    root.addEventListener("click", (event) => {
+      const button = (
+        event.target as Element | null
+      )?.closest<HTMLButtonElement>("[data-hero-tile]");
+      if (!button || !lightbox || !image || !caption) return;
+      const full = button.dataset.full ?? "";
+      const tile = button.dataset.src ?? "";
+      const title = button.dataset.title ?? "";
+      image.alt = title;
+      image.src = full || tile;
+      image.onerror = () => {
+        image.onerror = null;
+        if (tile) image.src = tile;
+      };
+      caption.textContent = title ? `${title} · ${closeLabel}` : closeLabel;
+      lightbox.hidden = false;
+      document.body.style.overflow = "hidden";
+    });
+
+    lightbox?.addEventListener("click", close);
+    window.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && lightbox && !lightbox.hidden) close();
+    });
+  }
+
+  function initHero() {
+    document.querySelectorAll<HTMLElement>("[data-hero]").forEach(bindHero);
+  }
+
+  initHero();
+  document.addEventListener("astro:page-load", initHero);
+</script>

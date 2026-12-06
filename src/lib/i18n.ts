@@ -17,7 +17,9 @@ const LOCALE_ALIASES: Record<string, Locale> = {
   jp: "ja",
 };
 
-export function normalizeLocale(value: string | undefined | null): Locale | null {
+export function normalizeLocale(
+  value: string | undefined | null,
+): Locale | null {
   if (!value) return null;
   const normalized = value.toLowerCase();
   return LOCALE_ALIASES[normalized] ?? null;
