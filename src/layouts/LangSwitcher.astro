@@ -1,5 +1,5 @@
 ---
-import LangFlag from "@/components/LangFlag.astro";
+import LangFlag from "@/layouts/LangFlag.astro";
 import { cn } from "@/lib/utiles";
 import {
   getLocale,
@@ -56,7 +56,9 @@ const optionClass = cn(
     aria-label={m.lang.label}
   >
     <LangFlag locale={locale} />
-    <span class="lang-switch__trigger-label hidden sm:inline">{currentLabel}</span>
+    <span class="lang-switch__trigger-label hidden sm:inline">
+      {currentLabel}
+    </span>
     <svg
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 24 24"
@@ -79,20 +81,18 @@ const optionClass = cn(
     aria-label={m.lang.label}
     hidden
   >
-    {
-      options.map((option) => (
-        <a
-          href={langHref(pathname, search, option.value)}
-          class={cn(optionClass, locale === option.value && "is-active")}
-          role="option"
-          data-lang-option={option.value}
-          aria-current={locale === option.value ? "true" : undefined}
-        >
-          <LangFlag locale={option.value} />
-          <span>{option.label}</span>
-        </a>
-      ))
-    }
+    {options.map((option) => (
+      <a
+        href={langHref(pathname, search, option.value)}
+        class={cn(optionClass, locale === option.value && "is-active")}
+        role="option"
+        data-lang-option={option.value}
+        aria-current={locale === option.value ? "true" : undefined}
+      >
+        <LangFlag locale={option.value} />
+        <span>{option.label}</span>
+      </a>
+    ))}
   </div>
 </div>
 

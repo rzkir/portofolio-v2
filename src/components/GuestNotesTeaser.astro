@@ -1,5 +1,5 @@
 ---
-import FocusIn from "@/components/FocusIn.astro";
+import FocusIn from "@/components/helper/animation.helper.astro";
 import { getProviderLabel } from "@/lib/guest-note-providers";
 import { getLocale, getMessages } from "@/lib/i18n";
 import { getGuestNotes } from "@/service/noted.service";
@@ -23,9 +23,7 @@ const noteCount = String(notes.length).padStart(2, "0");
         <p class="mb-4 font-mono text-xs tracking-[0.2em] uppercase">
           {m.guestNotesTeaser.eyebrow.replace("{count}", noteCount)}
         </p>
-        <h2
-          class="mb-6 max-w-xl font-display text-4xl italic leading-tight md:text-5xl"
-        >
+        <h2 class="mb-6 max-w-xl font-display text-4xl italic leading-tight md:text-5xl">
           {m.guestNotesTeaser.title}
         </h2>
         <p class="max-w-md text-pretty text-sm leading-relaxed">
@@ -45,25 +43,23 @@ const noteCount = String(notes.length).padStart(2, "0");
       </div>
     </FocusIn>
 
-    {
-      preview.length > 0 && (
-        <FocusIn class="mt-16 grid gap-4 md:grid-cols-2" delay={120}>
-          {preview.map((note) => (
-            <figure class="border border-border bg-background p-6 transition-colors hover:border-accent/40">
-              <blockquote class="mb-4 font-display text-xl leading-snug italic">
-                <span class="text-accent">“</span>
-                {note.message}
-                <span class="text-accent">”</span>
-              </blockquote>
-              <figcaption class="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-border pt-4 font-mono text-xs tracking-[0.18em] uppercase">
-                <span class="text-foreground/80">— {note.name}</span>
-                <span aria-hidden="true">·</span>
-                <span>{getProviderLabel(note.provider)}</span>
-              </figcaption>
-            </figure>
-          ))}
-        </FocusIn>
-      )
-    }
+    {preview.length > 0 && (
+      <FocusIn class="mt-16 grid gap-4 md:grid-cols-2" delay={120}>
+        {preview.map((note) => (
+          <figure class="border border-border bg-background p-6 transition-colors hover:border-accent/40">
+            <blockquote class="mb-4 font-display text-xl leading-snug italic">
+              <span class="text-accent">“</span>
+              {note.message}
+              <span class="text-accent">”</span>
+            </blockquote>
+            <figcaption class="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-border pt-4 font-mono text-xs tracking-[0.18em] uppercase">
+              <span class="text-foreground/80">— {note.name}</span>
+              <span aria-hidden="true">·</span>
+              <span>{getProviderLabel(note.provider)}</span>
+            </figcaption>
+          </figure>
+        ))}
+      </FocusIn>
+    )}
   </div>
 </section>

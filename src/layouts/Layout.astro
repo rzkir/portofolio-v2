@@ -1,8 +1,8 @@
 ---
-import ImageCorrupt from "@/components/ImageCorrupt.astro";
-import ScrollToTop from "@/components/ScrollToTop.astro";
+import ImageCorrupt from "@/components/helper/image.helper.astro";
+import ScrollToTop from "@/layouts/ScrollToTop.astro";
 import Announcement from "@/layouts/announcement.astro";
-import SplashScreen from "@/components/SplashScreen.astro";
+import SplashScreen from "@/components/helper/splashscreen.helper.astro";
 import { FORCE_MOTION_INLINE_SCRIPT } from "@/lib/force-motion";
 import {
   createGtmInlineScript,
@@ -187,7 +187,7 @@ const sitemapUrl = new URL("/sitemap.xml", siteOrigin).href;
     <slot />
     <ScrollToTop />
     <template id="image-corrupt-template">
-      <ImageCorrupt />
+      <ImageCorrupt variant="corrupt" />
     </template>
     <script>
       import { initLayout } from "@/lib/layout";

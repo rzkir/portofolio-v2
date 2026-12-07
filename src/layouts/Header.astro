@@ -1,5 +1,5 @@
 ---
-import LangSwitcher from "@/components/LangSwitcher.astro";
+import LangSwitcher from "@/layouts/LangSwitcher.astro";
 import ThemeSwitch from "@/components/ui/switch.astro";
 import { cn } from "@/lib/utiles";
 import { getLocale, getMessages } from "@/lib/i18n";
@@ -59,9 +59,7 @@ const menuToggleClass = cn(
 >
   <div class={shellClass}>
     <div class="mx-auto container px-4 md:px-6">
-      <div
-        class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-4 py-4 sm:gap-x-4 xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] xl:gap-x-6 xl:py-5"
-      >
+      <div class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-4 py-4 sm:gap-x-4 xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] xl:gap-x-6 xl:py-5">
         <a
           href="/"
           data-cursor="focus"
@@ -106,49 +104,44 @@ const menuToggleClass = cn(
                 "site-header__nav-indicator pointer-events-none absolute top-0 left-0 z-0 h-0 w-0 overflow-hidden rounded-full",
                 "bg-foreground/6 group-[.is-inverse]/site-header:bg-background/12 dark:group-[.is-inverse]/site-header:bg-foreground/12",
               )}
-            >
-            </li>
-            {
-              navItems.map((item) => (
-                <li class="relative z-10 shrink-0">
-                  <a
-                    href={item.href}
-                    data-header-nav-link
-                    data-cursor="focus"
-                    data-cursor-label="Go"
-                    aria-current={isNavActive(item.href) ? "page" : undefined}
+            ></li>
+            {navItems.map((item) => (
+              <li class="relative z-10 shrink-0">
+                <a
+                  href={item.href}
+                  data-header-nav-link
+                  data-cursor="focus"
+                  data-cursor-label="Go"
+                  aria-current={isNavActive(item.href) ? "page" : undefined}
+                  class={cn(
+                    "relative z-10 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[0.625rem] font-medium tracking-[0.16em] uppercase no-underline",
+                    "transition-colors duration-350 ease-cinematic",
+                    "hover:text-accent focus-visible:text-accent",
+                    inverseText,
+                    "group-[.is-inverse]/site-header:hover:text-background",
+                    "group-[.is-inverse]/site-header:focus-visible:text-background",
+                    "dark:group-[.is-inverse]/site-header:hover:text-foreground",
+                    "dark:group-[.is-inverse]/site-header:focus-visible:text-foreground",
+                    isNavActive(item.href) && navLinkActive,
+                  )}
+                >
+                  <span
                     class={cn(
-                      "relative z-10 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[0.625rem] font-medium tracking-[0.16em] uppercase no-underline",
-                      "transition-colors duration-350 ease-cinematic",
-                      "hover:text-accent focus-visible:text-accent",
-                      inverseText,
-                      "group-[.is-inverse]/site-header:hover:text-background",
-                      "group-[.is-inverse]/site-header:focus-visible:text-background",
-                      "dark:group-[.is-inverse]/site-header:hover:text-foreground",
-                      "dark:group-[.is-inverse]/site-header:focus-visible:text-foreground",
-                      isNavActive(item.href) && navLinkActive,
+                      "font-mono text-[0.5625rem] tracking-[0.14em] text-accent/75",
+                      "group-[.is-inverse]/site-header:text-background/72",
+                      "dark:group-[.is-inverse]/site-header:text-foreground/72",
                     )}
                   >
-                    <span
-                      class={cn(
-                        "font-mono text-[0.5625rem] tracking-[0.14em] text-accent/75",
-                        "group-[.is-inverse]/site-header:text-background/72",
-                        "dark:group-[.is-inverse]/site-header:text-foreground/72",
-                      )}
-                    >
-                      {item.index}
-                    </span>
-                    <span>{item.label}</span>
-                  </a>
-                </li>
-              ))
-            }
+                    {item.index}
+                  </span>
+                  <span>{item.label}</span>
+                </a>
+              </li>
+            ))}
           </ul>
         </nav>
 
-        <div
-          class="site-header__actions animate-focus flex [animation-delay:200ms] items-center justify-end gap-2 sm:gap-3 xl:justify-self-end"
-        >
+        <div class="site-header__actions animate-focus flex [animation-delay:200ms] items-center justify-end gap-2 sm:gap-3 xl:justify-self-end">
           <ThemeSwitch />
           <LangSwitcher />
           <button
@@ -165,12 +158,8 @@ const menuToggleClass = cn(
               {m.nav.menu}
             </span>
             <span class="relative h-[0.55rem] w-3.5" aria-hidden="true">
-              <span
-                class="absolute top-0 left-0 h-px w-full rounded-full bg-current transition-transform duration-350 ease-cinematic group-[.is-menu-open]/site-header:top-1/2 group-[.is-menu-open]/site-header:-translate-y-1/2 group-[.is-menu-open]/site-header:rotate-45"
-              ></span>
-              <span
-                class="absolute bottom-0 left-0 h-px w-full rounded-full bg-current transition-transform duration-350 ease-cinematic group-[.is-menu-open]/site-header:bottom-1/2 group-[.is-menu-open]/site-header:translate-y-1/2 group-[.is-menu-open]/site-header:-rotate-45"
-              ></span>
+              <span class="absolute top-0 left-0 h-px w-full rounded-full bg-current transition-transform duration-350 ease-cinematic group-[.is-menu-open]/site-header:top-1/2 group-[.is-menu-open]/site-header:-translate-y-1/2 group-[.is-menu-open]/site-header:rotate-45"></span>
+              <span class="absolute bottom-0 left-0 h-px w-full rounded-full bg-current transition-transform duration-350 ease-cinematic group-[.is-menu-open]/site-header:bottom-1/2 group-[.is-menu-open]/site-header:translate-y-1/2 group-[.is-menu-open]/site-header:-rotate-45"></span>
             </span>
           </button>
         </div>
@@ -191,40 +180,38 @@ const menuToggleClass = cn(
     >
       <div class="mx-auto container px-4 md:px-6">
         <ul class="m-0 list-none overflow-y-auto pt-2 pb-5">
-          {
-            navItems.map((item) => (
-              <li>
-                <a
-                  href={item.href}
-                  data-header-menu-link
-                  aria-current={isNavActive(item.href) ? "page" : undefined}
+          {navItems.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                data-header-menu-link
+                aria-current={isNavActive(item.href) ? "page" : undefined}
+                class={cn(
+                  "grid grid-cols-[2.5rem_1fr] items-baseline gap-3 border-b border-border py-3.5 no-underline transition-colors duration-350 ease-cinematic",
+                  inverseText,
+                  "hover:text-accent",
+                  "group-[.is-inverse]/site-header:hover:text-background",
+                  "dark:group-[.is-inverse]/site-header:hover:text-foreground",
+                  isNavActive(item.href) && "text-accent",
+                  isNavActive(item.href) &&
+                    "group-[.is-inverse]/site-header:text-background dark:group-[.is-inverse]/site-header:text-foreground",
+                )}
+              >
+                <span
                   class={cn(
-                    "grid grid-cols-[2.5rem_1fr] items-baseline gap-3 border-b border-border py-3.5 no-underline transition-colors duration-350 ease-cinematic",
-                    inverseText,
-                    "hover:text-accent",
-                    "group-[.is-inverse]/site-header:hover:text-background",
-                    "dark:group-[.is-inverse]/site-header:hover:text-foreground",
-                    isNavActive(item.href) && "text-accent",
-                    isNavActive(item.href) &&
-                      "group-[.is-inverse]/site-header:text-background dark:group-[.is-inverse]/site-header:text-foreground",
+                    "font-mono text-[0.625rem] tracking-[0.16em] text-accent",
+                    "group-[.is-inverse]/site-header:text-background/72",
+                    "dark:group-[.is-inverse]/site-header:text-foreground/72",
                   )}
                 >
-                  <span
-                    class={cn(
-                      "font-mono text-[0.625rem] tracking-[0.16em] text-accent",
-                      "group-[.is-inverse]/site-header:text-background/72",
-                      "dark:group-[.is-inverse]/site-header:text-foreground/72",
-                    )}
-                  >
-                    {item.index}
-                  </span>
-                  <span class="font-display text-[1.75rem] leading-none italic">
-                    {item.label}
-                  </span>
-                </a>
-              </li>
-            ))
-          }
+                  {item.index}
+                </span>
+                <span class="font-display text-[1.75rem] leading-none italic">
+                  {item.label}
+                </span>
+              </a>
+            </li>
+          ))}
         </ul>
       </div>
     </nav>

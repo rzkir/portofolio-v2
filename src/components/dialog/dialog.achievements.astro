@@ -33,42 +33,55 @@ const m = getMessages(getLocale(Astro)).achievementsPage;
 <script>
   function bindAchievementDialog() {
     const dialog = document.getElementById("credential-dialog");
-    if (!(dialog instanceof HTMLDialogElement) || dialog.dataset.achievementBound === "true") {
+    if (
+      !(dialog instanceof HTMLDialogElement) ||
+      dialog.dataset.achievementBound === "true"
+    ) {
       return;
     }
     dialog.dataset.achievementBound = "true";
 
-    const title = dialog.querySelector<HTMLElement>("[data-credential-dialog-title]");
-    const meta = dialog.querySelector<HTMLElement>("[data-credential-dialog-meta]");
-    const image = dialog.querySelector<HTMLImageElement>("[data-credential-dialog-image]");
-    const full = dialog.querySelector<HTMLAnchorElement>("[data-credential-dialog-full]");
+    const title = dialog.querySelector<HTMLElement>(
+      "[data-credential-dialog-title]",
+    );
+    const meta = dialog.querySelector<HTMLElement>(
+      "[data-credential-dialog-meta]",
+    );
+    const image = dialog.querySelector<HTMLImageElement>(
+      "[data-credential-dialog-image]",
+    );
+    const full = dialog.querySelector<HTMLAnchorElement>(
+      "[data-credential-dialog-full]",
+    );
     const imageAlt =
       dialog.querySelector<HTMLElement>("[data-image-alt]")?.dataset.imageAlt ??
       "{title}";
 
-    document.querySelectorAll<HTMLButtonElement>("[data-credential-open]").forEach((button) => {
-      if (button.dataset.achievementOpenBound === "true") return;
-      button.dataset.achievementOpenBound = "true";
+    document
+      .querySelectorAll<HTMLButtonElement>("[data-credential-open]")
+      .forEach((button) => {
+        if (button.dataset.achievementOpenBound === "true") return;
+        button.dataset.achievementOpenBound = "true";
 
-      button.addEventListener(
-        "click",
-        () => {
-          const item = button.closest<HTMLElement>("[data-credential-item]");
-          if (!item) return;
-          const itemTitle = item.dataset.credentialTitle ?? "";
-          if (title) title.textContent = itemTitle;
-          if (meta) {
-            meta.textContent = `${item.dataset.credentialIssuer ?? ""} · ${item.dataset.credentialYear ?? ""}`;
-          }
-          if (image) {
-            image.src = item.dataset.credentialImage ?? "";
-            image.alt = imageAlt.replace("{title}", itemTitle);
-          }
-          if (full) full.href = item.dataset.credentialImage || "#";
-        },
-        true,
-      );
-    });
+        button.addEventListener(
+          "click",
+          () => {
+            const item = button.closest<HTMLElement>("[data-credential-item]");
+            if (!item) return;
+            const itemTitle = item.dataset.credentialTitle ?? "";
+            if (title) title.textContent = itemTitle;
+            if (meta) {
+              meta.textContent = `${item.dataset.credentialIssuer ?? ""} · ${item.dataset.credentialYear ?? ""}`;
+            }
+            if (image) {
+              image.src = item.dataset.credentialImage ?? "";
+              image.alt = imageAlt.replace("{title}", itemTitle);
+            }
+            if (full) full.href = item.dataset.credentialImage || "#";
+          },
+          true,
+        );
+      });
   }
 
   bindAchievementDialog();
