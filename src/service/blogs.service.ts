@@ -1,9 +1,8 @@
 import type { Locale } from "@/lib/i18n";
+
 import { localeToBcp47 } from "@/lib/i18n";
-import {
-  fetchArticleBySlug,
-  fetchArticlesContents,
-} from "@/utils/FetchBlogs";
+
+import { fetchArticleBySlug, fetchArticlesContents } from "@/utils/FetchBlogs";
 
 export function getArticleCategory(article: ArticlesContentProps): string {
   return article.categoryDetail?.name ?? article.category;
@@ -68,15 +67,20 @@ export async function getRelatedArticles(
 ): Promise<ArticlesContentProps[]> {
   const articles = await getBlogArchive();
   const current = articles.find((item) => item.slug === slug);
-  if (!current) return articles.filter((item) => item.slug !== slug).slice(0, limit);
+  if (!current)
+    return articles.filter((item) => item.slug !== slug).slice(0, limit);
 
   const currentCategory = getArticleCategory(current);
 
   const sameCategory = articles.filter(
-    (item) => item.slug !== slug && getArticleCategory(item) === currentCategory,
+    (item) =>
+      item.slug !== slug && getArticleCategory(item) === currentCategory,
   );
 
-  const pool = sameCategory.length > 0 ? sameCategory : articles.filter((item) => item.slug !== slug);
+  const pool =
+    sameCategory.length > 0
+      ? sameCategory
+      : articles.filter((item) => item.slug !== slug);
 
   return pool.slice(0, limit);
 }

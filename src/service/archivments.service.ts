@@ -2,9 +2,13 @@ import {
   fetchAchievementsContents,
   fetchAchievementsPage,
 } from "@/utils/FetchArchivments";
+
 import { countPaginatedItems } from "@/utils/paginated.shared";
 
-function parseAchievementTitle(title: string): { issuer: string; name: string } {
+function parseAchievementTitle(title: string): {
+  issuer: string;
+  name: string;
+} {
   const sep = title.indexOf(" - ");
   if (sep === -1) return { issuer: "Sertifikasi", name: title };
 
@@ -40,7 +44,9 @@ function mapAchievement(
   };
 }
 
-function mapAchievements(items: AchievementsContentProps[]): ArchiveCredential[] {
+function mapAchievements(
+  items: AchievementsContentProps[],
+): ArchiveCredential[] {
   return items.map(mapAchievement);
 }
 

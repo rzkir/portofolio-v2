@@ -1,4 +1,10 @@
-import { DEFAULT_LOCALE, getMessages, localeToBcp47, type Locale } from "@/lib/i18n";
+import {
+  DEFAULT_LOCALE,
+  getMessages,
+  localeToBcp47,
+  type Locale,
+} from "@/lib/i18n";
+
 import { fetchGithubStats } from "@/utils/FetchGithubStats";
 
 type CodingStatsMessages = ReturnType<typeof getMessages>["codingStats"];
@@ -7,10 +13,7 @@ function localeTag(locale: Locale): string {
   return localeToBcp47(locale);
 }
 
-function fill(
-  template: string,
-  vars: Record<string, string | number>,
-): string {
+function fill(template: string, vars: Record<string, string | number>): string {
   return Object.entries(vars).reduce(
     (text, [name, replacement]) =>
       text.replaceAll(`{${name}}`, String(replacement)),
@@ -49,7 +52,11 @@ function formatPushedAt(iso: string, locale: Locale): string {
   }).format(date);
 }
 
-function formatFetchedAt(iso: string, locale: Locale, fallback: string): string {
+function formatFetchedAt(
+  iso: string,
+  locale: Locale,
+  fallback: string,
+): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return fallback;
 
@@ -88,7 +95,8 @@ function getHeatmapRangeLabels(
   const firstWeek = weeks[0];
   const lastWeek = weeks[weeks.length - 1];
   const firstDay = firstWeek?.find((day) => day.date)?.date ?? "";
-  const lastDay = [...(lastWeek ?? [])].reverse().find((day) => day.date)?.date ?? "";
+  const lastDay =
+    [...(lastWeek ?? [])].reverse().find((day) => day.date)?.date ?? "";
 
   return {
     start: firstDay ? formatMonthYear(firstDay, locale) : "—",
@@ -237,8 +245,14 @@ function mapAiStats(data: GithubStatsResponse): AiStatItem[] {
   const { insights } = data;
 
   return [
-    { label: "AI Additions", value: insights.aiAdditions.toLocaleString("en-US") },
-    { label: "AI Deletions", value: insights.aiDeletions.toLocaleString("en-US") },
+    {
+      label: "AI Additions",
+      value: insights.aiAdditions.toLocaleString("en-US"),
+    },
+    {
+      label: "AI Deletions",
+      value: insights.aiDeletions.toLocaleString("en-US"),
+    },
     {
       label: "Human Additions",
       value: insights.humanAdditions.toLocaleString("en-US"),
@@ -265,11 +279,14 @@ function mapDailyActivity(
   }));
 }
 
-function mapYearContributions(data: GithubStatsResponse): YearContributionStat[] {
+function mapYearContributions(
+  data: GithubStatsResponse,
+): YearContributionStat[] {
   return data.contributionGraph.years
     .map((year) => ({
       year,
-      total: data.contributionGraph.byYear[String(year)]?.totalContributions ?? 0,
+      total:
+        data.contributionGraph.byYear[String(year)]?.totalContributions ?? 0,
     }))
     .sort((a, b) => b.year - a.year);
 }

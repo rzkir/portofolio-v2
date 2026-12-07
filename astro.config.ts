@@ -115,7 +115,13 @@ export default defineConfig({
       workbox: {
         navigateFallback: null,
         globPatterns: ["**/*.{js,css,svg,png,webp,woff2}"],
-        globIgnores: ["**/_worker.js/**", "**/node_modules/**"],
+        globIgnores: [
+          "**/_worker.js/**",
+          "**/node_modules/**",
+          // Social card is ~4MB, over Workbox's 2 MiB precache limit.
+          // Crawlers fetch it directly; the app shell does not need it offline.
+          "**/og-default.png",
+        ],
         // Required when globPatterns match nothing (SSR/dev): workbox needs
         // either precache entries or runtimeCaching to generate the SW.
         runtimeCaching: [
