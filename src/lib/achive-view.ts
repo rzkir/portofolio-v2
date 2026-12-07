@@ -6,6 +6,7 @@ export type ArchiveViewConfig = {
   archiveSelector: string;
   buttonSelector: string;
   storageKey: string;
+  fallback?: ArchiveView;
 };
 
 export function getStoredArchiveView(config: ArchiveViewConfig): ArchiveView {
@@ -16,7 +17,7 @@ export function getStoredArchiveView(config: ArchiveViewConfig): ArchiveView {
     /* ignore */
   }
 
-  return "list";
+  return config.fallback ?? "list";
 }
 
 export function setArchiveView(

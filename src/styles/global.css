@@ -196,7 +196,6 @@ html.splash-seen #splash-screen {
 #splash-screen {
   position: fixed;
   inset: 0;
-  z-index: 100;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1603,7 +1602,6 @@ html.splash-pending .animate-focus {
 }
 
 .hero-wall-scene {
-  z-index: 0;
   inset: -30% -18% -30% 40%;
   transform: perspective(2200px) rotateX(18deg) rotateY(-12deg) rotate(6deg);
   transform-origin: 50% 40%;
@@ -1613,7 +1611,6 @@ html.splash-pending .animate-focus {
 .hero-wall-bottom {
   pointer-events: none;
   position: absolute;
-  z-index: 1;
   animation: none;
 }
 

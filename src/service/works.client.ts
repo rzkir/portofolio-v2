@@ -250,6 +250,7 @@ export const WORKS_VIEW_CONFIG: ArchiveViewConfig = {
   archiveSelector: "[data-works-archive]",
   buttonSelector: "[data-archive-view-btn]",
   storageKey: WORKS_VIEW_STORAGE_KEY,
+  fallback: "grid",
 };
 
 export function bindWorksView(root: ParentNode = document): void {

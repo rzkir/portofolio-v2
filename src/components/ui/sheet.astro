@@ -1,0 +1,248 @@
+---
+import { cn } from "@/lib/utiles";
+
+interface Props {
+  id: string;
+  title: string;
+  description?: string;
+  closeLabel: string;
+  class?: string;
+}
+
+const { id, title, description, closeLabel, class: className } = Astro.props;
+---
+
+<slot name="trigger" />
+
+<dialog id={id} data-sheet class="ui-sheet">
+  <div class={cn("ui-sheet__panel", className)}>
+    <div class="ui-sheet__handle" aria-hidden="true"></div>
+    <header class="ui-sheet__header">
+      <div>
+        <h2 class="ui-sheet__title">{title}</h2>
+        {description && <p class="ui-sheet__desc">{description}</p>}
+      </div>
+      <button
+        type="button"
+        data-sheet-close
+        class="ui-sheet__close"
+        aria-label={closeLabel}
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <path d="M6 6l12 12"></path>
+          <path d="M18 6 6 18"></path>
+        </svg>
+      </button>
+    </header>
+    <div class="ui-sheet__body">
+      <slot />
+    </div>
+    <slot name="footer" />
+  </div>
+</dialog>
+
+<style>
+  .ui-sheet {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: visible;
+  }
+
+  .ui-sheet[open] {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .ui-sheet::backdrop {
+    background: color-mix(in oklch, var(--foreground) 28%, transparent);
+  }
+
+  .ui-sheet__panel {
+    display: flex;
+    width: min(26rem, calc(100% - 1.5rem));
+    max-height: min(70vh, 34rem);
+    flex-direction: column;
+    margin-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 1.35rem;
+    background: var(--background);
+    box-shadow: 0 24px 60px color-mix(in oklch, var(--foreground) 18%, transparent);
+  }
+
+  .ui-sheet[open] .ui-sheet__panel {
+    animation: ui-sheet-in 0.48s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  .ui-sheet__panel.is-leaving {
+    animation: ui-sheet-out 0.32s cubic-bezier(0.32, 0.72, 0, 1) forwards;
+  }
+
+  .ui-sheet__handle {
+    width: 2.5rem;
+    height: 0.25rem;
+    margin: 0.7rem auto 0;
+    border-radius: 999px;
+    background: color-mix(in oklch, var(--foreground) 18%, transparent);
+  }
+
+  .ui-sheet__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.85rem 1rem 0.35rem 1.15rem;
+  }
+
+  .ui-sheet__title {
+    font-size: 1.15rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  .ui-sheet__desc {
+    margin-top: 0.3rem;
+    font-size: 0.875rem;
+    color: var(--muted-foreground);
+  }
+
+  .ui-sheet__close {
+    display: inline-flex;
+    width: 2rem;
+    height: 2rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    color: var(--muted-foreground);
+  }
+
+  .ui-sheet__close:hover {
+    background: color-mix(in oklch, var(--foreground) 6%, transparent);
+    color: var(--foreground);
+  }
+
+  .ui-sheet__close svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .ui-sheet__body {
+    overflow: auto;
+    padding: 0.85rem 1.15rem 1.15rem;
+  }
+
+  @keyframes ui-sheet-in {
+    from {
+      transform: translateY(110%);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes ui-sheet-out {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(110%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ui-sheet[open] .ui-sheet__panel,
+    .ui-sheet__panel.is-leaving {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  let openSheetCount = 0;
+
+  function lockScroll() {
+    openSheetCount += 1;
+    document.documentElement.classList.add("dialog-open");
+  }
+
+  function unlockScroll() {
+    openSheetCount = Math.max(0, openSheetCount - 1);
+    if (openSheetCount === 0) {
+      document.documentElement.classList.remove("dialog-open");
+    }
+  }
+
+  function closeSheet(dialog: HTMLDialogElement) {
+    if (!dialog.open || dialog.dataset.sheetClosing === "true") return;
+    const panel = dialog.querySelector<HTMLElement>(".ui-sheet__panel");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!panel || reduced) {
+      dialog.close();
+      return;
+    }
+    dialog.dataset.sheetClosing = "true";
+    panel.classList.add("is-leaving");
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      panel.classList.remove("is-leaving");
+      dialog.dataset.sheetClosing = "false";
+      if (dialog.open) dialog.close();
+    };
+    panel.addEventListener("animationend", finish, { once: true });
+    window.setTimeout(finish, 400);
+  }
+
+  function initSheets() {
+    document.querySelectorAll<HTMLElement>("[data-sheet-open]").forEach((trigger) => {
+      if (trigger.dataset.sheetBound === "true") return;
+      trigger.dataset.sheetBound = "true";
+      trigger.addEventListener("click", () => {
+        const id = trigger.getAttribute("data-sheet-open");
+        const dialog = id ? document.getElementById(id) : null;
+        if (dialog instanceof HTMLDialogElement && !dialog.open) {
+          dialog.showModal();
+          lockScroll();
+        }
+      });
+    });
+
+    document.querySelectorAll("dialog[data-sheet]").forEach((el) => {
+      if (!(el instanceof HTMLDialogElement) || el.dataset.sheetInit === "true") return;
+      el.dataset.sheetInit = "true";
+
+      el.addEventListener("close", () => {
+        unlockScroll();
+        el.dataset.sheetClosing = "false";
+      });
+
+      el.addEventListener("click", (event) => {
+        if (event.target === el) closeSheet(el);
+      });
+
+      el.querySelectorAll<HTMLElement>("[data-sheet-close]").forEach((button) => {
+        button.addEventListener("click", () => closeSheet(el));
+      });
+
+      el.addEventListener("cancel", (event) => {
+        if (el.dataset.sheetClosing === "true") return;
+        event.preventDefault();
+        closeSheet(el);
+      });
+    });
+  }
+
+  initSheets();
+  document.addEventListener("astro:page-load", initSheets);
+</script>

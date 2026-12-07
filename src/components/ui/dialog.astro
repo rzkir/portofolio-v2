@@ -15,7 +15,7 @@ const { id, class: className } = Astro.props;
   id={id}
   data-dialog
   class={cn(
-    "fixed inset-0 z-50 m-auto h-fit max-h-[92dvh] w-[calc(100%-2rem)] overflow-y-auto overscroll-contain border border-border bg-background p-0 shadow-lg backdrop:bg-foreground/40 open:animate-in open:fade-in-0 sm:rounded-sm",
+    "fixed inset-0 m-auto max-h-[90vh] w-[calc(100%-2rem)] overflow-y-auto border border-border bg-background p-0 shadow-lg backdrop:bg-foreground/40 open:animate-in open:fade-in-0 sm:rounded-sm",
     className,
   )}
 >
@@ -31,7 +31,6 @@ const { id, class: className } = Astro.props;
 </dialog>
 
 <style>
-  html.dialog-open,
   html.dialog-open body {
     overflow: hidden;
   }

@@ -270,32 +270,19 @@ const remainingCredentials = credentials.length - featuredCredentials.length;
   </article>
 </Dialog>
 
-<style is:global>
-  dialog#cv-dialog.cv-dialog:not([open]) {
-    display: none;
-  }
-
-  dialog#cv-dialog.cv-dialog[open] {
-    display: flex;
-    flex-direction: column;
-    height: min(92dvh, calc(100% - 2rem));
-    max-height: min(92dvh, calc(100% - 2rem));
-    overflow: hidden;
-  }
-
-  dialog#cv-dialog .cv-dialog__body {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-x: hidden;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
-  }
-</style>
-
 <script>
   import { bindCvDialogAnimations } from "@/lib/cv-dialog-animations";
 
+  function placeCvDialog() {
+    const dialog = document.getElementById("cv-dialog");
+    if (!(dialog instanceof HTMLDialogElement)) return;
+    if (dialog.parentElement !== document.body) document.body.append(dialog);
+  }
+
+  placeCvDialog();
   bindCvDialogAnimations();
-  document.addEventListener("astro:page-load", () => bindCvDialogAnimations());
+  document.addEventListener("astro:page-load", () => {
+    placeCvDialog();
+    bindCvDialogAnimations();
+  });
 </script>

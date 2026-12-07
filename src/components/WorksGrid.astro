@@ -1,116 +1,499 @@
 ---
-import FocusIn from "@/components/FocusIn.astro";
-import Card from "@/components/ui/card.astro";
+import SafeImage from "@/components/SafeImage.astro";
+import Sheet from "@/components/ui/sheet.astro";
+import ArrowUpRight from "@/components/svg/arrow-up-right.astro";
 import { getLocale, getMessages } from "@/lib/i18n";
 
 const { works } = Astro.props;
 const locale = getLocale(Astro);
 const m = getMessages(locale);
+
+const categories = [
+  ...new Set(
+    works
+      .map((work: { tag?: string }) => work.tag)
+      .filter((tag: string | undefined): tag is string => Boolean(tag)),
+  ),
+];
+const total = String(works.length);
+const shown = m.worksPage.shown
+  .replace("{visible}", String(works.length).padStart(2, "0"))
+  .replace("{total}", total);
 ---
 
-<div data-works-archive data-archive-view data-view="list" class="works-archive">
-  <div
-    class="works-archive__toolbar mb-8 flex flex-wrap items-center justify-between gap-4"
-  >
-    <p
-      class="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground"
+<div
+  data-works-archive
+  data-shown-template={m.worksPage.shown}
+  class="works-archive"
+>
+  <div class="works-filter-slot" data-works-filter-slot>
+    <section
+      class="works-filter-bar border-y border-border"
+      data-works-filter-bar
+      aria-label={m.worksPage.filterAria}
     >
-      {m.common.entries.replace("{count}", String(works.length))}
-    </p>
+    <div class="mx-auto w-full container px-6 py-5">
+      <div class="works-filter-head flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <label class="relative block w-full lg:max-w-85">
+          <span class="sr-only">{m.worksPage.searchLabel}</span>
+          <svg
+            class="pointer-events-none absolute top-1/2 left-0 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-3.5-3.5"></path>
+          </svg>
+          <input
+            type="search"
+            data-works-search
+            placeholder={m.worksPage.searchPlaceholder}
+            class="h-10 w-full border-b border-border bg-transparent pr-8 pl-7 text-sm outline-none transition-colors placeholder:text-muted-foreground focus:border-foreground"
+          />
+          <button
+            type="button"
+            data-works-clear
+            hidden
+            aria-label={m.worksPage.clearSearch}
+            class="absolute top-1/2 right-0 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+          >
+            <svg
+              class="h-4 w-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              aria-hidden="true"
+            >
+              <path d="M4 4l16 16"></path>
+              <path d="M20 4 4 20"></path>
+            </svg>
+          </button>
+        </label>
 
-    <div
-      role="group"
-      aria-label={m.worksPage.viewAria}
-      class="flex gap-1 rounded-full border border-border p-1"
-    >
-      <button
-        type="button"
-        data-works-view-btn="grid"
-        data-archive-view-btn="grid"
-        aria-pressed="false"
-        data-cursor="focus"
-        data-cursor-label="Grid"
-        class="works-archive__toggle rounded-full px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground transition-colors hover:text-foreground"
-      >
-        {m.worksPage.viewGrid}
-      </button>
-      <button
-        type="button"
-        data-works-view-btn="list"
-        data-archive-view-btn="list"
-        aria-pressed="true"
-        data-cursor="focus"
-        data-cursor-label="List"
-        class="works-archive__toggle rounded-full px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground transition-colors hover:text-foreground"
-      >
-        {m.worksPage.viewList}
-      </button>
+        <p
+          class="font-mono text-xs text-muted-foreground"
+          data-works-count
+          aria-live="polite"
+        >
+          {shown}
+        </p>
+        <button
+          type="button"
+          class="works-filter-category"
+          data-sheet-open="works-category-sheet"
+          aria-haspopup="dialog"
+          aria-controls="works-category-sheet"
+        >
+          <span data-works-category-label>{m.worksPage.all}</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <path d="m6 9 6 6 6-6"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="works-filter-chips mt-5 flex flex-wrap gap-2" data-works-chips>
+        <button
+          type="button"
+          data-works-category="all"
+          aria-pressed="true"
+          class="works-archive__chip is-active rounded-full border px-3.5 py-1.5 text-xs transition-colors"
+        >
+          {m.worksPage.all}
+        </button>
+        {categories.map((category) => (
+          <button
+            type="button"
+            data-works-category={category}
+            aria-pressed="false"
+            class="works-archive__chip rounded-full border px-3.5 py-1.5 text-xs transition-colors"
+          >
+            {category}
+          </button>
+        ))}
+      </div>
     </div>
+    </section>
   </div>
 
-  <ul class="works-archive__list">
-    {
-      works.map((work: any, i: any) => (
-        <FocusIn as="li" delay={(i % 8) * 40} class="works-archive__item">
-          <Card
-            no={work.no}
-            title={work.title}
-            tag={work.tag}
-            year={work.year}
-            viewCount={work.viewCount}
-            viewsLabel={m.worksScroll.views}
-            image={work.image}
-            href={`/works/${work.slug}`}
-          />
-        </FocusIn>
-      ))
-    }
-  </ul>
+  <section
+    class="mx-auto w-full container px-6 py-14"
+    aria-label={m.worksPage.listAria}
+  >
+    <div
+      data-works-empty
+      hidden
+      class="border-y border-border py-24 text-center"
+    >
+      <p class="text-2xl">{m.worksPage.emptyTitle}</p>
+      <p class="mt-3 text-sm text-muted-foreground">{m.worksPage.emptyBody}</p>
+      <button
+        type="button"
+        data-works-reset
+        class="mt-7 rounded-full border border-border px-5 py-2.5 text-sm transition hover:border-foreground/40"
+      >
+        {m.worksPage.reset}
+      </button>
+    </div>
+
+    <ul
+      data-works-list
+      class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+    >
+      {works.map((work: any, index: number) => (
+        <li
+          class:list={[
+            "works-archive__item",
+            index === 0 && "is-featured mb-6",
+          ]}
+          data-work-item
+          data-work-title={work.title}
+          data-work-tag={work.tag}
+        >
+          <a href={`/works/${work.slug}`} class="group block">
+            <div class="works-archive__media relative overflow-hidden rounded-xl bg-muted ring-1 ring-border">
+              <SafeImage
+                src={work.image}
+                alt={m.worksPage.previewAlt.replace("{title}", work.title)}
+                width={1200}
+                height={750}
+                loading={index === 0 ? "eager" : "lazy"}
+                class="h-full w-full"
+                imgClass="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.035]"
+              />
+              <span class="works-archive__no absolute top-4 left-4 rounded-full border border-border bg-background/80 px-3 py-1 font-mono text-[11px] text-foreground backdrop-blur-md">
+                {work.no}
+              </span>
+            </div>
+            <div class="works-archive__meta mt-5 flex items-start justify-between gap-5">
+              <div>
+                <p class="font-mono text-[11px] tracking-[0.12em] text-muted-foreground uppercase">
+                  {work.tag} · {work.year}
+                </p>
+                <h2 class="text-2xl font-normal leading-[1.15] tracking-tight transition-colors group-hover:text-accent">
+                  {work.title}
+                </h2>
+              </div>
+              <ArrowUpRight
+                class="works-archive__arrow mt-1 shrink-0 text-muted-foreground transition-all group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-foreground"
+                size={20}
+              />
+            </div>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <Sheet
+    id="works-category-sheet"
+    title={m.worksPage.categorySheet}
+    closeLabel={m.worksPage.closeSheet}
+  >
+    <div class="flex flex-wrap gap-2">
+      <button
+        type="button"
+        data-works-category="all"
+        aria-pressed="true"
+        class="works-archive__chip is-active rounded-full border px-3.5 py-1.5 text-xs transition-colors"
+      >
+        {m.worksPage.all}
+      </button>
+      {categories.map((category) => (
+        <button
+          type="button"
+          data-works-category={category}
+          aria-pressed="false"
+          class="works-archive__chip rounded-full border px-3.5 py-1.5 text-xs transition-colors"
+        >
+          {category}
+        </button>
+      ))}
+    </div>
+  </Sheet>
 </div>
 
 <style>
-  .works-archive__toggle.is-active {
+  .works-archive__chip {
+    border-color: var(--border);
+    color: var(--muted-foreground);
+  }
+
+  .works-archive__chip:hover {
+    border-color: color-mix(in oklch, var(--foreground) 40%, transparent);
+    color: var(--foreground);
+  }
+
+  .works-archive__chip.is-active {
+    border-color: var(--foreground);
     background-color: var(--foreground);
     color: var(--background);
   }
 
-  .works-archive[data-view="list"] .works-archive__list {
-    display: flex;
-    flex-direction: column;
-    border-top: 1px solid var(--border);
-    border-bottom: 1px solid var(--border);
+  .works-filter-category {
+    display: none;
+    align-items: center;
+    gap: 0.35rem;
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.4rem 0.7rem;
+    font-size: 0.75rem;
+    color: var(--foreground);
   }
 
-  .works-archive[data-view="list"] .works-archive__item {
-    border-bottom: 1px solid var(--border);
+  .works-filter-category svg {
+    width: 0.85rem;
+    height: 0.85rem;
   }
 
-  .works-archive[data-view="list"] .works-archive__item:last-child {
-    border-bottom: none;
+  .works-filter-bar.is-dock-prep,
+  .works-filter-bar.is-docked {
+    position: fixed;
+    z-index: 45;
+    bottom: calc(0.85rem + env(safe-area-inset-bottom, 0px));
+    left: 1rem;
+    width: min(32rem, calc(100vw - var(--site-fab-inset-x, 1rem) - var(--site-fab-size, 4rem) - 2rem));
+    border-width: 1px;
+    border-radius: 999px;
+    background-color: color-mix(in oklch, var(--background) 92%, transparent);
+    box-shadow: 0 16px 40px color-mix(in oklch, var(--foreground) 14%, transparent);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
   }
 
-  .works-archive[data-view="grid"] .works-archive__list {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
+  .works-filter-bar.is-dock-prep {
+    transform: translateY(calc(100% + 1.25rem));
+    transition: none;
   }
 
-  @media (min-width: 640px) {
-    .works-archive[data-view="grid"] .works-archive__list {
-      grid-template-columns: repeat(2, 1fr);
+  .works-filter-bar.is-dock-prep .container,
+  .works-filter-bar.is-docked .container {
+    width: 100%;
+    max-width: none;
+    padding: 0.4rem 0.45rem 0.4rem 0.85rem;
+  }
+
+  .works-filter-bar.is-dock-prep .works-filter-head,
+  .works-filter-bar.is-docked .works-filter-head {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .works-filter-bar.is-dock-prep .works-filter-head > label,
+  .works-filter-bar.is-docked .works-filter-head > label {
+    min-width: 0;
+    max-width: none;
+    flex: 1;
+  }
+
+  .works-filter-bar.is-dock-prep .works-filter-chips,
+  .works-filter-bar.is-docked .works-filter-chips,
+  .works-filter-bar.is-dock-prep [data-works-count],
+  .works-filter-bar.is-docked [data-works-count] {
+    display: none;
+  }
+
+  .works-filter-bar.is-dock-prep .works-filter-category,
+  .works-filter-bar.is-docked .works-filter-category {
+    display: inline-flex;
+  }
+
+  .works-filter-bar.is-docked {
+    transform: translateY(0);
+    transition: transform 0.65s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .works-filter-bar.is-docked {
+      transition: none;
     }
   }
 
-  @media (min-width: 1024px) {
-    .works-archive[data-view="grid"] .works-archive__list {
-      grid-template-columns: repeat(3, 1fr);
+  .works-archive__media {
+    aspect-ratio: 4 / 3;
+  }
+
+  @media (min-width: 768px) {
+    .works-archive__title {
+      font-size: 1.5rem;
+    }
+
+    .works-archive__item.is-featured {
+      grid-column: 1 / -1;
+    }
+
+    .works-archive__item.is-featured .works-archive__media {
+      aspect-ratio: 2 / 1;
+    }
+
+    .works-archive__item.is-featured .works-archive__title {
+      font-size: 2.25rem;
     }
   }
 </style>
 
 <script>
-  import { bindWorksView } from "@/service/works.client";
+  function bindWorksFilters(root: ParentNode = document) {
+    const archive = root.querySelector<HTMLElement>("[data-works-archive]");
+    if (!archive || archive.dataset.filterBound === "true") return;
+    archive.dataset.filterBound = "true";
 
-  bindWorksView();
-  document.addEventListener("astro:page-load", () => bindWorksView());
+    const items = [
+      ...archive.querySelectorAll<HTMLElement>("[data-work-item]"),
+    ];
+    const input = archive.querySelector<HTMLInputElement>(
+      "[data-works-search]",
+    );
+    const clear =
+      archive.querySelector<HTMLButtonElement>("[data-works-clear]");
+    const count = archive.querySelector<HTMLElement>("[data-works-count]");
+    const empty = archive.querySelector<HTMLElement>("[data-works-empty]");
+    const list = archive.querySelector<HTMLElement>("[data-works-list]");
+    const template = archive.dataset.shownTemplate ?? "{visible} / {total}";
+    const total = items.length;
+    let category = "all";
+
+    const paintCategory = () => {
+      let labelText = category;
+      archive
+        .querySelectorAll<HTMLButtonElement>("[data-works-category]")
+        .forEach((button) => {
+          const active = (button.dataset.worksCategory || "all") === category;
+          button.setAttribute("aria-pressed", String(active));
+          button.classList.toggle("is-active", active);
+          if (active) labelText = button.textContent?.trim() || labelText;
+        });
+      const label = archive.querySelector<HTMLElement>(
+        "[data-works-category-label]",
+      );
+      if (label) label.textContent = labelText;
+    };
+
+    const apply = () => {
+      const search = (input?.value ?? "").trim().toLocaleLowerCase("id");
+      let visible = 0;
+      let featured = false;
+
+      for (const item of items) {
+        const haystack =
+          `${item.dataset.workTitle ?? ""} ${item.dataset.workTag ?? ""}`.toLocaleLowerCase(
+            "id",
+          );
+        const tag = item.dataset.workTag ?? "";
+        const show =
+          (category === "all" || tag === category) &&
+          (!search || haystack.includes(search));
+        item.hidden = !show;
+        item.classList.remove("is-featured");
+        if (!show) continue;
+        visible += 1;
+        if (!featured) {
+          item.classList.add("is-featured");
+          featured = true;
+        }
+      }
+
+      if (count) {
+        count.textContent = template
+          .replace("{visible}", String(visible).padStart(2, "0"))
+          .replace("{total}", String(total));
+      }
+      if (empty) empty.hidden = visible !== 0;
+      if (list) list.hidden = visible === 0;
+      if (clear) clear.hidden = !(input?.value ?? "");
+    };
+
+    input?.addEventListener("input", apply);
+    clear?.addEventListener("click", () => {
+      if (input) input.value = "";
+      apply();
+      input?.focus();
+    });
+
+    archive
+      .querySelectorAll<HTMLButtonElement>("[data-works-category]")
+      .forEach((button) => {
+        button.addEventListener("click", () => {
+          category = button.dataset.worksCategory || "all";
+          paintCategory();
+          apply();
+          const sheet = button.closest("dialog");
+          if (sheet instanceof HTMLDialogElement && sheet.open) {
+            sheet.querySelector<HTMLElement>("[data-sheet-close]")?.click();
+          }
+        });
+      });
+
+    archive
+      .querySelector("[data-works-reset]")
+      ?.addEventListener("click", () => {
+        if (input) input.value = "";
+        category = "all";
+        paintCategory();
+        apply();
+        input?.focus();
+      });
+
+    bindWorksDock(archive);
+  }
+
+  function bindWorksDock(archive: HTMLElement) {
+    const slot = archive.querySelector<HTMLElement>("[data-works-filter-slot]");
+    const bar = archive.querySelector<HTMLElement>("[data-works-filter-bar]");
+    if (!slot || !bar) return;
+
+    const reduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    let docked = false;
+
+    const showDock = () => {
+      if (docked) return;
+      docked = true;
+      slot.style.height = `${bar.offsetHeight}px`;
+      bar.classList.add("is-dock-prep");
+      void bar.offsetWidth;
+
+      if (reduced) {
+        bar.classList.remove("is-dock-prep");
+        bar.classList.add("is-docked");
+        return;
+      }
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          if (!docked) return;
+          bar.classList.remove("is-dock-prep");
+          bar.classList.add("is-docked");
+        });
+      });
+    };
+
+    const hideDock = () => {
+      if (!docked) return;
+      docked = false;
+      bar.classList.remove("is-docked", "is-dock-prep");
+      slot.style.height = "";
+    };
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry) return;
+      const passed = entry.boundingClientRect.bottom <= 0;
+      if (passed) showDock();
+      else hideDock();
+    });
+    observer.observe(slot);
+  }
+
+  function initWorksArchive() {
+    bindWorksFilters();
+  }
+
+  initWorksArchive();
+  document.addEventListener("astro:page-load", initWorksArchive);
 </script>
