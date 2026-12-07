@@ -3,12 +3,16 @@ import { Image } from "astro:assets";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/layouts/Header.astro";
 import Footer from "@/layouts/Footer.astro";
-import CodingStats from "@/components/CodingStats.astro";
-import HeroSection from "@/components/HeroSection.astro";
-import GuestNotesTeaser from "@/components/GuestNotesTeaser.astro";
+import CvDialog from "@/components/dialog/dialog.cv.astro";
+import CommitsRepoDialog from "@/components/dialog/dialog.commit.astro";
+import { cloudinary } from "@/lib/cloudnary";
+import { fetchProjectsPage } from "@/utils/FetchProjects";
+import { getCodingStatsView } from "@/service/github-stats.service";
 import FocusIn from "@/components/helper/animation.helper.astro";
+import { getProviderLabel } from "@/lib/guest-note-providers";
 import { getCredentialsCount } from "@/service/archivments.service";
 import { getCareers } from "@/service/career.service";
+import { getGuestNotes } from "@/service/noted.service";
 import { getWorksCount } from "@/service/works.service";
 import { getLocale, getMessages } from "@/lib/i18n";
 import { getDefaultOgImage } from "@/lib/metadata";
@@ -19,11 +23,17 @@ const m = getMessages(locale);
 
 const ogImage = getDefaultOgImage(Astro.site);
 
-const [projectCount, certificationCount, careers] = await Promise.all([
-  getWorksCount(),
-  getCredentialsCount(),
-  getCareers(),
-]);
+const [projectCount, certificationCount, careers, notes, codingStats] =
+  await Promise.all([
+    getWorksCount(),
+    getCredentialsCount(),
+    getCareers(),
+    getGuestNotes(),
+    getCodingStatsView(locale),
+  ]);
+
+const preview = notes.slice(0, 2);
+const noteCount = String(notes.length).padStart(2, "0");
 
 const careerYears = careers.flatMap((career) =>
   [...career.range.matchAll(/\d{4}/g)].map((match) => Number(match[0])),
@@ -43,12 +53,73 @@ const facts = [
   [m.home.metaAvailability, m.home.metaAvailabilityValue],
 ] as const;
 
-const stats = [
+const homeStats = [
   [m.home.statExperience, m.common.yearsShort],
   [m.home.statProjects, String(projectCount)],
   [m.home.statCerts, String(certificationCount)],
   [m.home.statStatus, m.common.statusOpen],
 ] as const;
+
+type Tile = {
+  title: string;
+  src: string;
+  full: string;
+};
+
+function toTile(item: { title: string; thumbnail?: string }): Tile | null {
+  if (!item.thumbnail) return null;
+  return {
+    title: item.title,
+    src: cloudinary(item.thumbnail, "c_fill,g_auto,w_960,h_600,q_auto,f_auto"),
+    full: cloudinary(item.thumbnail, "c_limit,w_1600,q_auto,f_auto"),
+  };
+}
+
+let tiles: Tile[] = [];
+
+try {
+  const first = await Promise.race([
+    fetchProjectsPage({ page: 1 }),
+    new Promise<never>((_, reject) => {
+      setTimeout(() => reject(new Error("hero tiles timeout")), 2500);
+    }),
+  ]);
+  const seen = new Set<string>();
+  tiles = first.data.flatMap((item) => {
+    const tile = toTile(item as { title: string; thumbnail?: string });
+    if (!tile || seen.has(tile.src)) return [];
+    seen.add(tile.src);
+    return [tile];
+  });
+} catch (error) {
+  console.error("Hero tiles failed to load:", error);
+}
+
+const durations = [80, 91, 102, 113, 124];
+const startLabel = m.common.startProject.replace(/\s*→\s*$/u, "");
+const cvLabel = m.common.viewCv.replace(/\s*→\s*$/u, "");
+
+function columnSet(list: Tile[]): Tile[] {
+  if (list.length === 0) return [];
+  const set: Tile[] = [];
+  while (set.length < 8) set.push(...list);
+  return set;
+}
+
+const columns = durations.map((duration, index) => ({
+  duration,
+  down: index % 2 === 1,
+  tiles: columnSet(
+    tiles.filter((_, tileIndex) => tileIndex % durations.length === index),
+  ),
+}));
+
+const countUpClass =
+  "font-display text-4xl italic font-normal leading-none text-background wrap-break-word dark:text-foreground sm:text-5xl md:text-6xl";
+const countUpSmClass =
+  "font-display text-2xl italic font-normal leading-none text-background wrap-break-word dark:text-foreground sm:text-3xl";
+const countUpXsClass =
+  "font-display text-xl italic font-normal leading-none text-background wrap-break-word dark:text-foreground sm:text-2xl md:text-3xl";
 ---
 
 <Layout
@@ -59,10 +130,234 @@ const stats = [
   <Header />
 
   <main>
-    <HeroSection
-      projectCount={projectCount}
-      certificationCount={certificationCount}
-    />
+    <section
+      data-hero
+      data-close-label={m.home.tileClose}
+      class="hero-wall relative flex min-h-svh w-full flex-col justify-end overflow-hidden pt-28 pb-14 sm:justify-center sm:pt-32 sm:pb-16 md:min-h-212.5 md:pt-36 md:pb-24"
+    >
+      {columns.some((column) => column.tiles.length > 0) && (
+        <div class="hero-wall-scene absolute flex gap-5.5">
+          {columns
+            .filter((column) => column.tiles.length > 0)
+            .map((column, columnIndex) => (
+              <div
+                class:list={[
+                  "hero-wall-col",
+                  columnIndex > 1 && "max-md:hidden",
+                ]}
+              >
+                <div
+                  class:list={["hero-wall-track", column.down && "is-down"]}
+                  style={`--wall-duration: ${column.duration}s`}
+                >
+                  {[false, true].map((hidden) => (
+                    <div
+                      class="hero-wall-set"
+                      aria-hidden={hidden ? "true" : undefined}
+                    >
+                      {column.tiles.map((tile) => (
+                        <button
+                          type="button"
+                          data-hero-tile
+                          data-src={tile.src}
+                          data-full={tile.full}
+                          data-title={tile.title}
+                          aria-label={hidden ? undefined : tile.title}
+                          tabindex={hidden ? -1 : 0}
+                          class="hero-wall-tile"
+                        >
+                          <img
+                            src={tile.src}
+                            alt=""
+                            width="960"
+                            height="600"
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+        </div>
+      )}
+
+      <div class="hero-wall-fade" aria-hidden="true"></div>
+      <div class="hero-wall-bottom" aria-hidden="true"></div>
+
+      <div class="pointer-events-none relative mx-auto w-full container px-4 md:px-6 [&_a]:pointer-events-auto [&_button]:pointer-events-auto [&_dialog]:pointer-events-auto">
+        <p class="hero-rise mb-5 inline-flex max-w-full items-center gap-2 rounded-full border border-border px-3 py-1 text-xs text-muted-foreground sm:mb-6">
+          <span class="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-foreground"></span>
+          <span class="min-w-0">{m.home.badge}</span>
+        </p>
+        <h1 class="hero-rise max-w-full text-[clamp(2.25rem,11vw,4.75rem)] font-normal leading-[0.98] tracking-[-0.04em] text-balance [animation-delay:80ms]">
+          Rizki Ramadhan
+          <br />
+          <span class="text-muted-foreground">{m.home.title}.</span>
+        </h1>
+        <p class="hero-rise mt-6 max-w-130 text-base leading-[1.65] text-pretty text-muted-foreground sm:mt-8 sm:text-lg md:mt-10 [animation-delay:120ms]">
+          {m.home.introBefore}{" "}
+          <span class="text-foreground">{m.home.introEmphasis}</span>{" "}
+          {m.home.introAfter}
+        </p>
+        <div class="hero-rise mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 sm:mt-8 [animation-delay:220ms]">
+          <a
+            href="#kontak"
+            data-cursor="focus"
+            data-cursor-label="Email"
+            class="rounded-full bg-foreground px-5 py-3 text-sm font-medium text-background transition hover:opacity-90"
+          >
+            {startLabel}
+          </a>
+          <CvDialog>
+            <button
+              slot="trigger"
+              type="button"
+              data-dialog-open="cv-dialog"
+              data-cursor="focus"
+              data-cursor-label="View"
+              class="group px-2 text-sm text-muted-foreground hover:text-foreground"
+            >
+              {cvLabel}
+              <span class="inline-block transition group-hover:translate-x-0.5">
+                →
+              </span>
+            </button>
+          </CvDialog>
+        </div>
+      </div>
+
+      <div
+        data-hero-lightbox
+        hidden
+        role="dialog"
+        aria-modal="true"
+        class="fixed inset-0 z-100 flex cursor-zoom-out flex-col items-center justify-center gap-4 bg-background/90 p-4 backdrop-blur-sm sm:p-8"
+      >
+        <img
+          data-hero-lightbox-img
+          alt=""
+          class="max-h-[75vh] w-auto max-w-[92vw] rounded-xl shadow-2xl ring-1 ring-border"
+        />
+        <p
+          data-hero-lightbox-caption
+          class="max-w-[92vw] text-center text-sm text-muted-foreground"
+        ></p>
+      </div>
+    </section>
+
+    <script>
+      function bindHero(root: HTMLElement) {
+        if (root.dataset.bound === "true") return;
+        root.dataset.bound = "true";
+
+        const closeLabel = root.dataset.closeLabel ?? "";
+        const lightbox = root.querySelector<HTMLElement>(
+          "[data-hero-lightbox]",
+        );
+        const image = root.querySelector<HTMLImageElement>(
+          "[data-hero-lightbox-img]",
+        );
+        const caption = root.querySelector<HTMLElement>(
+          "[data-hero-lightbox-caption]",
+        );
+
+        const close = () => {
+          if (!lightbox) return;
+          lightbox.hidden = true;
+          document.body.style.overflow = "";
+        };
+
+        root
+          .querySelectorAll<HTMLElement>(".hero-wall-col")
+          .forEach((column) => {
+            const sets = [
+              ...column.querySelectorAll<HTMLElement>(".hero-wall-set"),
+            ];
+            const primary = sets[0];
+            if (!primary) return;
+            const seeds = [...primary.children];
+            if (seeds.length === 0) return;
+
+            let guard = 0;
+            while (
+              primary.offsetHeight < column.clientHeight + 8 &&
+              guard < 24
+            ) {
+              seeds.forEach((node) => {
+                sets.forEach((set) => set.appendChild(node.cloneNode(true)));
+              });
+              guard += 1;
+            }
+
+            sets[1]
+              ?.querySelectorAll<HTMLButtonElement>("button")
+              .forEach((button) => {
+                button.tabIndex = -1;
+              });
+
+            const track = column.querySelector<HTMLElement>(".hero-wall-track");
+            const shift = Math.ceil(primary.getBoundingClientRect().height);
+            if (track && shift > 0) {
+              track.style.setProperty("--wall-shift", `${shift}px`);
+            }
+          });
+        root.classList.add("is-ready");
+
+        const counters = [
+          ...root.querySelectorAll<HTMLElement>("[data-count]"),
+        ];
+        if (counters.length > 0) {
+          const reduced = window.matchMedia(
+            "(prefers-reduced-motion: reduce)",
+          ).matches;
+          const started = performance.now();
+          const tick = (now: number) => {
+            const progress = reduced ? 1 : Math.min(1, (now - started) / 1400);
+            const eased = 1 - (1 - progress) ** 3;
+            for (const node of counters) {
+              const target = Number(node.dataset.count ?? 0);
+              node.textContent = String(Math.round(target * eased));
+            }
+            if (progress < 1) requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        }
+
+        root.addEventListener("click", (event) => {
+          const button = (
+            event.target as Element | null
+          )?.closest<HTMLButtonElement>("[data-hero-tile]");
+          if (!button || !lightbox || !image || !caption) return;
+          const full = button.dataset.full ?? "";
+          const tile = button.dataset.src ?? "";
+          const title = button.dataset.title ?? "";
+          image.alt = title;
+          image.src = full || tile;
+          image.onerror = () => {
+            image.onerror = null;
+            if (tile) image.src = tile;
+          };
+          caption.textContent = title ? `${title} · ${closeLabel}` : closeLabel;
+          lightbox.hidden = false;
+          document.body.style.overflow = "hidden";
+        });
+
+        lightbox?.addEventListener("click", close);
+        window.addEventListener("keydown", (event) => {
+          if (event.key === "Escape" && lightbox && !lightbox.hidden) close();
+        });
+      }
+
+      function initHero() {
+        document.querySelectorAll<HTMLElement>("[data-hero]").forEach(bindHero);
+      }
+
+      initHero();
+      document.addEventListener("astro:page-load", initHero);
+    </script>
 
     <section
       id="tentang"
@@ -132,7 +427,7 @@ const stats = [
       </div>
 
       <dl class="mt-16 grid grid-cols-2 gap-y-8 border-t border-border pt-8 sm:grid-cols-4 sm:gap-y-0">
-        {stats.map(([label, value], index) => (
+        {homeStats.map(([label, value], index) => (
           <div
             class:list={[
               index > 0 && "sm:border-l sm:border-border sm:pl-6 lg:pl-8",
@@ -159,60 +454,758 @@ const stats = [
           <h2 class="mt-5 text-4xl font-normal leading-[1.08] tracking-normal sm:text-5xl lg:text-6xl">
             <span class="block sm:inline lg:block">{m.career.titleLead}</span>{" "}
             <span class="block sm:inline lg:block">
-              {m.career.titleMuted}<span class="text-accent">.</span>
+              {m.career.titleMuted}
+              <span class="text-accent">.</span>
             </span>
           </h2>
           <p class="mt-5 max-w-prose text-base leading-relaxed text-muted-foreground lg:mt-6 lg:max-w-70">
             {m.career.summary}
           </p>
           <div class="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border pt-5 text-sm text-muted-foreground lg:mt-8">
-            {careerSpan && <span class="font-mono text-foreground">{careerSpan}</span>}
-            {careerSpan && <span class="size-1 rounded-full bg-muted-foreground"></span>}
-            <span>{m.career.positions.replace("{count}", String(careers.length))}</span>
+            {careerSpan && (
+              <span class="font-mono text-foreground">{careerSpan}</span>
+            )}
+            {careerSpan && (
+              <span class="size-1 rounded-full bg-muted-foreground"></span>
+            )}
+            <span>
+              {m.career.positions.replace("{count}", String(careers.length))}
+            </span>
           </div>
         </div>
 
         <ol class="relative border-l border-border pl-5 sm:pl-8">
-          {
-            careers.map((career, index) => {
-              const current = isCurrentCareer(career.range);
-              return (
-                <li data-career-item class="group relative pb-4 last:pb-0 sm:pb-5">
-                  <span
-                    data-career-node
-                    aria-hidden="true"
-                    class="absolute top-7 -left-[25px] size-[9px] rounded-full bg-muted-foreground ring-4 ring-background transition-colors duration-300 group-[.is-active]:bg-accent sm:top-8 sm:-left-[37px]"
-                  />
-                  <article class="rounded-lg border border-border bg-card/40 p-4 transition-colors duration-300 group-[.is-active]:border-foreground/25 group-[.is-active]:bg-card hover:border-foreground/25 hover:bg-card sm:p-6 lg:p-7">
-                    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-                      <p class="font-mono text-xs leading-relaxed text-muted-foreground">
-                        {career.range}
-                      </p>
-                      {current && (
-                        <span class="inline-flex items-center gap-1.5 text-xs text-accent">
-                          <span class="size-1 rounded-full bg-accent"></span>
-                          {m.career.active}
-                        </span>
-                      )}
-                    </div>
-                    <h3 class="mt-3 text-lg leading-snug font-medium sm:mt-4 sm:text-2xl">
-                      {career.role}
-                    </h3>
-                    <p class="mt-1.5 text-sm text-foreground/80">{career.org}</p>
-                    <p class="mt-4 border-t border-border pt-4 text-sm leading-7 whitespace-pre-line text-muted-foreground sm:mt-5">
-                      {career.desc}
+          {careers.map((career, index) => {
+            const current = isCurrentCareer(career.range);
+            return (
+              <li
+                data-career-item
+                class="group relative pb-4 last:pb-0 sm:pb-5"
+              >
+                <span
+                  data-career-node
+                  aria-hidden="true"
+                  class="absolute top-7 -left-6.25 size-2.25 rounded-full bg-muted-foreground ring-4 ring-background transition-colors duration-300 group-[.is-active]:bg-accent sm:top-8 sm:-left-9.25"
+                />
+                <article class="rounded-lg border border-border bg-card/40 p-4 transition-colors duration-300 group-[.is-active]:border-foreground/25 group-[.is-active]:bg-card hover:border-foreground/25 hover:bg-card sm:p-6 lg:p-7">
+                  <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                    <p class="font-mono text-xs leading-relaxed text-muted-foreground">
+                      {career.range}
                     </p>
-                    <span class="sr-only">{index + 1}</span>
-                  </article>
-                </li>
-              );
-            })
-          }
+                    {current && (
+                      <span class="inline-flex items-center gap-1.5 text-xs text-accent">
+                        <span class="size-1 rounded-full bg-accent"></span>
+                        {m.career.active}
+                      </span>
+                    )}
+                  </div>
+                  <h3 class="mt-3 text-lg leading-snug font-medium sm:mt-4 sm:text-2xl">
+                    {career.role}
+                  </h3>
+                  <p class="mt-1.5 text-sm text-foreground/80">{career.org}</p>
+                  <p class="mt-4 border-t border-border pt-4 text-sm leading-7 whitespace-pre-line text-muted-foreground sm:mt-5">
+                    {career.desc}
+                  </p>
+                  <span class="sr-only">{index + 1}</span>
+                </article>
+              </li>
+            );
+          })}
         </ol>
       </div>
     </section>
-    <CodingStats />
-    <GuestNotesTeaser />
+    <section
+      class="coding-stats overflow-x-clip bg-accent py-14 text-background dark:text-foreground md:py-20"
+      data-header-theme="inverse"
+    >
+      <div class="mx-auto container min-w-0 px-4 md:px-6">
+        <FocusIn class="mb-10 flex items-end justify-between gap-4 md:mb-16 md:gap-6">
+          <div class="min-w-0">
+            <p class="mb-4 font-mono text-xs tracking-widest text-background/50 uppercase">
+              {m.codingStats.eyebrow}
+            </p>
+            <h2 class="font-display text-4xl leading-tight text-background italic dark:text-foreground sm:text-5xl md:text-6xl">
+              {m.codingStats.title}
+            </h2>
+          </div>
+          <span class="hidden shrink-0 font-mono text-xs tracking-widest text-background/50 uppercase md:block">
+            {codingStats?.updatedLabel}
+          </span>
+        </FocusIn>
+
+        {!codingStats ? (
+          <FocusIn
+            class="border border-background/20 p-8 text-center"
+            delay={40}
+          >
+            <p class="mx-auto max-w-xl font-mono text-sm leading-relaxed text-background/70">
+              {m.codingStats.unavailableBody}
+            </p>
+            <a
+              href="https://github.com/rzkir"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="mt-6 inline-block font-mono text-xs tracking-widest text-background uppercase transition-opacity hover:opacity-80"
+            >
+              {m.codingStats.viewGithub}
+            </a>
+          </FocusIn>
+        ) : (
+          <>
+            <FocusIn
+              class="mb-10 flex flex-col gap-6 border border-background/20 p-4 sm:p-6 md:mb-12 md:flex-row md:items-center md:p-8"
+              delay={40}
+            >
+              <div class="flex min-w-0 items-center gap-4">
+                <img
+                  src={codingStats.profile.avatarUrl}
+                  alt={codingStats.profile.name}
+                  width={72}
+                  height={72}
+                  class="size-14 shrink-0 rounded-full border border-background/25 object-cover sm:size-18"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <div class="min-w-0">
+                  <p class="truncate font-display text-2xl italic">
+                    {codingStats.profile.name}
+                  </p>
+                  <a
+                    href={codingStats.profile.profileUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="font-mono text-xs tracking-widest text-background/70 uppercase transition-colors hover:text-background"
+                  >
+                    @{codingStats.profile.username} →
+                  </a>
+                </div>
+              </div>
+              <div class="grid min-w-0 flex-1 gap-4 border-t border-background/15 pt-6 md:border-t-0 md:border-l md:pt-0 md:pl-8">
+                <p class="font-mono text-xs leading-relaxed wrap-break-word text-background/75">
+                  <span class="text-background/50">
+                    {m.codingStats.workspace}
+                  </span>
+                  {codingStats.profile.lastProject} (
+                  {codingStats.profile.lastBranch}) ·{" "}
+                  {codingStats.profile.lastLanguage} ·{" "}
+                  {codingStats.profile.lastEditor} ·{" "}
+                  {codingStats.profile.timezone}
+                </p>
+                <p class="font-mono text-xs leading-relaxed text-background/60">
+                  {codingStats.commitsMetaMessage}
+                  {codingStats.privateRepoCount > 0 && (
+                    <span>
+                      {m.codingStats.privateRepos.replace(
+                        "{count}",
+                        String(codingStats.privateRepoCount),
+                      )}
+                    </span>
+                  )}
+                </p>
+              </div>
+              <a
+                href={codingStats.profile.wakatimeProfileUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="hidden shrink-0 md:block"
+                aria-label={m.codingStats.wakatimeProfile}
+              >
+                <img
+                  src={codingStats.profile.wakatimePhoto}
+                  alt=""
+                  width={48}
+                  height={48}
+                  class="size-12 rounded-full border border-background/25 object-cover opacity-80 transition-opacity hover:opacity-100"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </a>
+            </FocusIn>
+
+            <div class="mb-6 grid grid-cols-2 gap-px border-y border-background/20 bg-background/20 md:grid-cols-4">
+              {codingStats.summaryStats.map((s, i) => (
+                <FocusIn
+                  class="min-w-0 bg-accent p-4 sm:p-8 md:p-10"
+                  delay={i * 90}
+                >
+                  <p class="mb-3 font-mono text-xs tracking-widest text-background/50 uppercase">
+                    {s.label}
+                  </p>
+                  <p class={countUpClass}>{s.value}</p>
+                  <p class="mt-2 font-mono text-xs tracking-widest text-background/50 uppercase">
+                    {s.sub}
+                  </p>
+                </FocusIn>
+              ))}
+            </div>
+
+            <div class="mb-14 grid grid-cols-2 gap-px border-b border-background/20 bg-background/20 md:mb-20 md:grid-cols-4">
+              {codingStats.secondaryStats.map((s, i) => (
+                <FocusIn
+                  class="min-w-0 bg-accent p-4 sm:p-6 md:p-8"
+                  delay={360 + i * 70}
+                >
+                  <p class="mb-2 font-mono text-xs tracking-widest text-background/50 uppercase">
+                    {s.label}
+                  </p>
+                  <p class={countUpSmClass}>{s.value}</p>
+                  <p class="mt-2 font-mono text-xs tracking-widest text-background/50 uppercase">
+                    {s.sub}
+                  </p>
+                </FocusIn>
+              ))}
+            </div>
+
+            <div class="grid items-start gap-14 lg:grid-cols-2 lg:gap-16">
+              <div class="min-w-0 space-y-12">
+                <div>
+                  <FocusIn
+                    class="mb-6 flex flex-wrap items-center justify-between gap-2"
+                    delay={40}
+                  >
+                    <p class="font-mono text-xs tracking-widest uppercase">
+                      {m.codingStats.contributionWeeks.replace(
+                        "{count}",
+                        String(codingStats.heatmapWeekCount),
+                      )}
+                    </p>
+                    <span class="font-mono text-xs tracking-widest text-background/50 uppercase">
+                      GitHub
+                    </span>
+                  </FocusIn>
+
+                  <FocusIn
+                    class="min-w-0 rounded border border-background/20 p-4 sm:p-5"
+                    delay={80}
+                  >
+                    <div class="overflow-x-auto">
+                      <div
+                        class="coding-stats__heatmap"
+                        style={`--weeks: ${codingStats.heatmapWeekCount}`}
+                      >
+                        {codingStats.heatmapCells.map((cell, i) => (
+                          <div
+                            class="coding-stats__heatmap-cell aspect-square rounded-full"
+                            style={`--i: ${i}; background-color: ${cell.color}`}
+                            title={
+                              cell.date
+                                ? m.codingStats.heatmapContribution
+                                    .replace("{date}", cell.date)
+                                    .replace("{count}", String(cell.count))
+                                : undefined
+                            }
+                          />
+                        ))}
+                      </div>
+                    </div>
+                    <div class="mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                      <span class="font-mono text-xs tracking-widest text-background/50">
+                        {codingStats.heatmapStartLabel}
+                      </span>
+                      <div class="flex items-center gap-1.5">
+                        <span class="font-mono text-xs tracking-widest text-background/50">
+                          {m.codingStats.heatmapLess}
+                        </span>
+                        <div class="size-2 rounded-full bg-[#ebedf0]" />
+                        {codingStats.heatmapColors.map((color) => (
+                          <div
+                            class="size-2 rounded-full"
+                            style={`background-color: ${color}`}
+                          />
+                        ))}
+                        <span class="font-mono text-xs tracking-widest text-background/50">
+                          {m.codingStats.heatmapMore}
+                        </span>
+                      </div>
+                      <span class="font-mono text-xs tracking-widest text-background/50">
+                        {codingStats.heatmapEndLabel}
+                      </span>
+                    </div>
+                    {codingStats.yearContributions.length > 0 && (
+                      <div class="mt-5 flex flex-wrap gap-3 border-t border-background/15 pt-5">
+                        {codingStats.yearContributions.map((year) => (
+                          <span class="inline-flex items-center gap-2 rounded-full border border-background/20 px-3 py-1 font-mono text-[10px] tracking-widest text-background/75 uppercase">
+                            {year.year} · {year.total.toLocaleString("en-US")}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    {codingStats.heatmapNote && (
+                      <p class="mt-4 font-mono text-xs leading-relaxed text-background/45">
+                        {codingStats.heatmapNote}
+                      </p>
+                    )}
+                  </FocusIn>
+
+                  <div class="mt-8 grid grid-cols-2 gap-4 sm:gap-6">
+                    {codingStats.streaks.map((st, i) => (
+                      <FocusIn
+                        class="min-w-0 border-t border-background/20 pt-5"
+                        delay={120 + i * 100}
+                      >
+                        <p class="mb-2 font-mono text-xs tracking-widest text-background/50 uppercase">
+                          {st.label}
+                        </p>
+                        <p class={countUpSmClass}>{st.value}</p>
+                        <p class="mt-1 font-mono text-xs tracking-widest text-background/60">
+                          {st.desc}
+                        </p>
+                      </FocusIn>
+                    ))}
+                  </div>
+                </div>
+
+                <FocusIn delay={160}>
+                  <div class="mb-6 flex items-center justify-between">
+                    <p class="font-mono text-xs tracking-widest text-background/50 uppercase">
+                      {m.codingStats.recentRepos}
+                    </p>
+                    <span class="font-mono text-xs tracking-widest text-background/50 uppercase">
+                      {m.codingStats.repoCount.replace(
+                        "{count}",
+                        String(codingStats.recentRepos.length),
+                      )}
+                    </span>
+                  </div>
+                  <ul class="divide-y divide-background/15 border-y border-background/15">
+                    {codingStats.recentRepos.map((repo, i) => (
+                      <FocusIn as="li" delay={180 + i * 40}>
+                        <a
+                          href={repo.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="flex items-start justify-between gap-4 py-4 transition-colors hover:text-background/80"
+                        >
+                          <div class="min-w-0">
+                            <p class="truncate font-mono text-xs text-background/90">
+                              {repo.name}
+                              {repo.isPrivate && (
+                                <span class="ml-2 text-background/45">
+                                  {m.codingStats.private}
+                                </span>
+                              )}
+                            </p>
+                            <p class="mt-1 font-mono text-xs tracking-widest wrap-break-word text-background/45 uppercase">
+                              {m.codingStats.repoMeta
+                                .replace("{language}", repo.language ?? "—")
+                                .replace("{commits}", String(repo.totalCommits))
+                                .replace("{date}", repo.pushedLabel)}
+                            </p>
+                          </div>
+                          <span class="shrink-0 font-mono text-xs text-background/50">
+                            ★ {repo.stars}
+                          </span>
+                        </a>
+                      </FocusIn>
+                    ))}
+                  </ul>
+                </FocusIn>
+              </div>
+
+              <div class="min-w-0 space-y-12">
+                <div>
+                  <FocusIn
+                    class="mb-6 flex flex-wrap items-center justify-between gap-2"
+                    delay={40}
+                  >
+                    <p class="font-mono text-xs tracking-widest text-background/50 uppercase">
+                      {m.codingStats.languageDist}
+                    </p>
+                    <span class="font-mono text-xs tracking-widest text-background/50 uppercase">
+                      {m.codingStats.languageCount.replace(
+                        "{count}",
+                        String(codingStats.languages.length),
+                      )}
+                    </span>
+                  </FocusIn>
+
+                  <div class="coding-stats__scroll max-h-64 space-y-4 overflow-y-auto pr-1">
+                    {codingStats.languages.map((lang, i) => (
+                      <FocusIn delay={80 + (i % 8) * 50}>
+                        <div class="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                          <span class="min-w-0 font-mono text-xs text-background/90">
+                            {lang.name}
+                          </span>
+                          <span class="font-mono text-xs tracking-widest text-background/50">
+                            {lang.pct}% · {lang.text}
+                          </span>
+                        </div>
+                        <div class="h-1 w-full bg-background/15">
+                          <div
+                            class="coding-stats__bar-fill h-full bg-background"
+                            style={`--pct: ${Math.min(lang.pct, 100)}%`}
+                          />
+                        </div>
+                      </FocusIn>
+                    ))}
+                  </div>
+                </div>
+
+                <FocusIn delay={100}>
+                  <div class="mb-6 flex items-center justify-between">
+                    <p class="font-mono text-xs tracking-widest text-background/50 uppercase">
+                      {m.codingStats.wakatimeProjects}
+                    </p>
+                    <span class="font-mono text-xs tracking-widest text-background/50 uppercase">
+                      {m.codingStats.projectCount.replace(
+                        "{count}",
+                        String(codingStats.projects.length),
+                      )}
+                    </span>
+                  </div>
+                  <div class="coding-stats__scroll max-h-56 space-y-4 overflow-y-auto pr-1">
+                    {codingStats.projects.map((project, i) => (
+                      <FocusIn delay={120 + (i % 8) * 50}>
+                        <div class="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                          <span class="min-w-0 truncate font-mono text-xs text-background/90">
+                            {project.name}
+                          </span>
+                          <span class="font-mono text-xs tracking-widest text-background/50">
+                            {project.pct}% · {project.text}
+                          </span>
+                        </div>
+                        <div class="h-1 w-full bg-background/15">
+                          <div
+                            class="coding-stats__bar-fill h-full bg-background"
+                            style={`--pct: ${Math.min(project.pct, 100)}%`}
+                          />
+                        </div>
+                      </FocusIn>
+                    ))}
+                  </div>
+                </FocusIn>
+
+                <FocusIn delay={140}>
+                  <div class="mb-6 flex items-center justify-between">
+                    <p class="font-mono text-xs tracking-widest text-background/50 uppercase">
+                      {m.codingStats.codingTime}
+                    </p>
+                    <span class="font-mono text-xs tracking-widest text-background/50 uppercase">
+                      WakaTime
+                    </span>
+                  </div>
+                  <div class="grid grid-cols-1 gap-px bg-background/20 min-[480px]:grid-cols-3">
+                    {codingStats.activityStats.map((item, i) => (
+                      <FocusIn
+                        class="min-w-0 bg-accent p-4 text-center sm:p-6"
+                        delay={160 + i * 80}
+                      >
+                        <p class={countUpXsClass}>{item.value}</p>
+                        <p class="mt-2 font-mono text-xs tracking-widest text-background/50 uppercase">
+                          {item.label}
+                        </p>
+                      </FocusIn>
+                    ))}
+                  </div>
+                </FocusIn>
+
+                <FocusIn
+                  class="space-y-8 border-t border-background/20 pt-10"
+                  delay={200}
+                >
+                  {codingStats.dailyActivity.length > 0 && (
+                    <div>
+                      <p class="mb-4 font-mono text-xs tracking-widest text-background/50 uppercase">
+                        {m.codingStats.dailyActivity}
+                      </p>
+                      <div
+                        class="coding-stats__days grid gap-px bg-background/20"
+                        style={`--days: ${Math.min(codingStats.dailyActivity.length, 3)}`}
+                      >
+                        {codingStats.dailyActivity.map((day) => (
+                          <div class="min-w-0 bg-accent px-3 py-4 text-center sm:px-4 sm:py-5">
+                            <p class="font-display text-xl italic leading-none wrap-break-word text-background sm:text-2xl md:text-3xl">
+                              {day.text}
+                            </p>
+                            <p class="mt-2 font-mono text-xs tracking-widest text-background/50 uppercase">
+                              {day.label}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  <div>
+                    <p class="mb-4 font-mono text-xs tracking-widest text-background/50 uppercase">
+                      {m.codingStats.goalsAchievements}
+                    </p>
+                    <div class="flex flex-wrap gap-2">
+                      {codingStats.goals.map((goal) => (
+                        <span
+                          class:list={[
+                            "inline-flex items-center gap-2 rounded-full border px-3 py-1.5 font-mono text-xs tracking-wider uppercase",
+                            goal.status === "success"
+                              ? "border-background/30 bg-background/15 text-background"
+                              : "border-background/15 text-background/60",
+                          ]}
+                        >
+                          <span
+                            class:list={[
+                              "coding-stats__dot size-1.5 shrink-0 rounded-full",
+                              goal.status === "success"
+                                ? "is-solid"
+                                : "is-soft",
+                            ]}
+                          />
+                          {goal.title}
+                        </span>
+                      ))}
+                      {codingStats.trophies.map((t) => (
+                        <span class="inline-flex items-center gap-2 rounded-full border border-background/25 bg-background/10 px-3 py-1.5 font-mono text-xs tracking-wider text-background/85 uppercase">
+                          <span class="coding-stats__dot is-mid size-1.5 shrink-0 rounded-full" />
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </FocusIn>
+              </div>
+            </div>
+
+            <CommitsRepoDialog repos={codingStats.commitsByRepo} />
+          </>
+        )}
+      </div>
+    </section>
+
+    <style is:global>
+      .coding-stats .font-mono {
+        overflow-wrap: anywhere;
+      }
+
+      .coding-stats__heatmap {
+        display: grid;
+        gap: 3px;
+        width: max(100%, calc(var(--weeks) * 0.72rem));
+        grid-template-columns: repeat(var(--weeks), minmax(0.55rem, 1fr));
+      }
+
+      .coding-stats__heatmap-cell {
+        min-width: 0;
+      }
+
+      .coding-stats__days {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      @media (min-width: 640px) {
+        .coding-stats__days {
+          grid-template-columns: repeat(var(--days, 3), minmax(0, 1fr));
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .coding-stats__heatmap {
+          width: 100%;
+          grid-template-columns: repeat(var(--weeks), minmax(0, 1fr));
+        }
+      }
+
+      /* Soft light scrollbar on accent panel — stable across theme resolve */
+      .coding-stats .coding-stats__scroll {
+        scrollbar-width: thin;
+        scrollbar-color: color-mix(
+            in oklch,
+            var(--accent-panel-foreground) 42%,
+            transparent
+          )
+          transparent;
+      }
+
+      .coding-stats .coding-stats__scroll::-webkit-scrollbar {
+        width: 4px;
+        height: 4px;
+      }
+
+      .coding-stats .coding-stats__scroll::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      .coding-stats .coding-stats__scroll::-webkit-scrollbar-thumb {
+        background-color: color-mix(
+          in oklch,
+          var(--accent-panel-foreground) 42%,
+          transparent
+        );
+        border-radius: 999px;
+      }
+
+      .coding-stats .coding-stats__scroll::-webkit-scrollbar-thumb:hover {
+        background-color: color-mix(
+          in oklch,
+          var(--accent-panel-foreground) 58%,
+          transparent
+        );
+      }
+
+      .coding-stats .coding-stats__scroll::-webkit-scrollbar-button,
+      .coding-stats .coding-stats__scroll::-webkit-scrollbar-corner {
+        display: none;
+        width: 0;
+        height: 0;
+      }
+
+      /* Goal/trophy dots — always light on accent panel */
+      .coding-stats .coding-stats__dot.is-solid {
+        background-color: var(--accent-panel-foreground);
+      }
+
+      .coding-stats .coding-stats__dot.is-mid {
+        background-color: color-mix(
+          in oklch,
+          var(--accent-panel-foreground) 70%,
+          transparent
+        );
+      }
+
+      .coding-stats .coding-stats__dot.is-soft {
+        background-color: color-mix(
+          in oklch,
+          var(--accent-panel-foreground) 45%,
+          transparent
+        );
+      }
+
+      html[data-theme-resolved="dark"] .coding-stats,
+      html[data-theme-resolved="dark"] .coding-stats .bg-accent {
+        background-color: var(--accent-panel);
+      }
+
+      html[data-theme-resolved="dark"] .coding-stats .text-background {
+        color: var(--foreground);
+      }
+
+      html[data-theme-resolved="dark"] .coding-stats .bg-background {
+        background-color: var(--foreground);
+      }
+
+      html[data-theme-resolved="dark"]
+        .coding-stats
+        .hover\:text-background:hover {
+        color: var(--foreground);
+      }
+
+      html[data-theme-resolved="dark"] .coding-stats .text-background\/50 {
+        color: color-mix(in oklch, var(--foreground) 72%, transparent);
+      }
+
+      html[data-theme-resolved="dark"] .coding-stats .text-background\/45 {
+        color: color-mix(in oklch, var(--foreground) 62%, transparent);
+      }
+
+      html[data-theme-resolved="dark"] .coding-stats .text-background\/60 {
+        color: color-mix(in oklch, var(--foreground) 75%, transparent);
+      }
+
+      html[data-theme-resolved="dark"] .coding-stats .text-background\/70 {
+        color: color-mix(in oklch, var(--foreground) 82%, transparent);
+      }
+
+      html[data-theme-resolved="dark"] .coding-stats .text-background\/75 {
+        color: color-mix(in oklch, var(--foreground) 84%, transparent);
+      }
+
+      html[data-theme-resolved="dark"] .coding-stats .text-background\/85,
+      html[data-theme-resolved="dark"] .coding-stats .text-background\/90 {
+        color: color-mix(in oklch, var(--foreground) 92%, transparent);
+      }
+
+      html[data-theme-resolved="dark"] .coding-stats .border-background\/10 {
+        border-color: color-mix(in oklch, var(--foreground) 16%, transparent);
+      }
+
+      html[data-theme-resolved="dark"] .coding-stats .border-background\/15 {
+        border-color: color-mix(in oklch, var(--foreground) 20%, transparent);
+      }
+
+      html[data-theme-resolved="dark"] .coding-stats .border-background\/20 {
+        border-color: color-mix(in oklch, var(--foreground) 24%, transparent);
+      }
+
+      html[data-theme-resolved="dark"] .coding-stats .border-background\/25 {
+        border-color: color-mix(in oklch, var(--foreground) 30%, transparent);
+      }
+
+      html[data-theme-resolved="dark"] .coding-stats .border-background\/30 {
+        border-color: color-mix(in oklch, var(--foreground) 36%, transparent);
+      }
+
+      html[data-theme-resolved="dark"] .coding-stats .bg-background\/10 {
+        background-color: color-mix(
+          in oklch,
+          var(--foreground) 12%,
+          transparent
+        );
+      }
+
+      html[data-theme-resolved="dark"] .coding-stats .bg-background\/15 {
+        background-color: color-mix(
+          in oklch,
+          var(--foreground) 16%,
+          transparent
+        );
+      }
+
+      html[data-theme-resolved="dark"] .coding-stats .bg-background\/20 {
+        background-color: color-mix(
+          in oklch,
+          var(--foreground) 20%,
+          transparent
+        );
+      }
+    </style>
+    <section
+      id="catatan"
+      class="border-t border-border bg-surface/40 py-20"
+      aria-label={m.guestNotesTeaser.aria}
+    >
+      <div class="mx-auto container px-4 md:px-6">
+        <FocusIn class="grid items-end gap-12 md:grid-cols-12">
+          <div class="md:col-span-7">
+            <p class="mb-4 font-mono text-xs tracking-[0.2em] uppercase">
+              {m.guestNotesTeaser.eyebrow.replace("{count}", noteCount)}
+            </p>
+            <h2 class="mb-6 max-w-xl font-display text-4xl italic leading-tight md:text-5xl">
+              {m.guestNotesTeaser.title}
+            </h2>
+            <p class="max-w-md text-pretty text-sm leading-relaxed">
+              {m.guestNotesTeaser.body}
+            </p>
+          </div>
+
+          <div class="flex flex-wrap gap-3 md:col-span-5 md:justify-end">
+            <a
+              href="/guest-notes"
+              data-cursor="focus"
+              data-cursor-label="Open"
+              class="rounded-full bg-foreground px-8 py-4 text-sm font-medium text-background transition-colors hover:bg-accent"
+            >
+              {m.common.openGuestBook}
+            </a>
+          </div>
+        </FocusIn>
+
+        {preview.length > 0 && (
+          <FocusIn class="mt-16 grid gap-4 md:grid-cols-2" delay={120}>
+            {preview.map((note) => (
+              <figure class="border border-border bg-background p-6 transition-colors hover:border-accent/40">
+                <blockquote class="mb-4 font-display text-xl leading-snug italic">
+                  <span class="text-accent">“</span>
+                  {note.message}
+                  <span class="text-accent">”</span>
+                </blockquote>
+                <figcaption class="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-border pt-4 font-mono text-xs tracking-[0.18em] uppercase">
+                  <span class="text-foreground/80">— {note.name}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{getProviderLabel(note.provider)}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </FocusIn>
+        )}
+      </div>
+    </section>
   </main>
   <Footer />
 </Layout>

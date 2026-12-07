@@ -1,8 +1,6 @@
-import project1 from "@/assets/project-1.jpg";
-
 import portrait from "@/assets/rizki-ramadhan.webp";
 
-export { project1, portrait };
+export { portrait };
 
 export const AI_STUDIO_URL = "https://next-ai.rizkiramadhan.biz.id/" as const;
 
