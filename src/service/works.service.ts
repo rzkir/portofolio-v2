@@ -1,11 +1,11 @@
 import type { ImageMetadata } from "astro";
 
-import { project1 } from "@/data/portfolio";
 import {
   fetchProjectBySlug,
   fetchProjectsContents,
   fetchProjectsPage,
 } from "@/utils/FetchProjects";
+
 import { countPaginatedItems } from "@/utils/paginated.shared";
 
 /** Tinggi section scroll = jumlah slide × viewport. */
@@ -72,7 +72,7 @@ export async function getWorksArchive(): Promise<ArchiveWork[]> {
     tag: item.categoryDetail?.name ?? item.category,
     year: formatArchiveYear(item.createdAt),
     slug: item.slug,
-    image: detail?.thumbnail ?? project1.src,
+    image: detail?.thumbnail ?? "",
     previewUrl: item.previewLink,
     viewCount: detail?.viewCount ?? item.viewCount ?? 0,
   }));
@@ -89,7 +89,7 @@ export async function getFeaturedWorks(limit = 3): Promise<FeaturedWork[]> {
     tag: item.categoryDetail?.name ?? item.category,
     year: formatArchiveYear(item.createdAt),
     slug: item.slug,
-    image: detail?.thumbnail ?? project1.src,
+    image: detail?.thumbnail ?? "",
     previewUrl: item.previewLink,
     desc: detail?.description ?? "",
     viewCount: detail?.viewCount ?? item.viewCount ?? 0,
