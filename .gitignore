@@ -26,3 +26,9 @@ pnpm-debug.log*
 
 # Postman
 postman.json
+
+# astro
+.astro
+
+# wrangler
+.wrangler
