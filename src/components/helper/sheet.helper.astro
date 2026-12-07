@@ -1,0 +1,19 @@
+---
+import Sheet from "@/components/ui/sheet.astro";
+
+interface Props {
+  id: string;
+  title: string;
+  description?: string;
+  closeLabel: string;
+  class?: string;
+}
+
+const props = Astro.props;
+---
+
+<Sheet {...props}>
+  <slot name="trigger" slot="trigger" />
+  <slot />
+  <slot name="footer" slot="footer" />
+</Sheet>

@@ -24,15 +24,10 @@ interface FetchAchievementsPageOptions {
   revalidate?: number;
 }
 
-type Credential = {
+type ArchiveCredential = {
   code: string;
   title: string;
   issuer: string;
   year: string;
   imageUrl: string;
 };
-
-interface Props {
-  credentials: Credential[];
-  idPrefix?: string;
-}

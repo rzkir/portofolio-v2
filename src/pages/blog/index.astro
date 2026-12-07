@@ -1,28 +1,42 @@
 ---
-import SafeImage from "@/components/SafeImage.astro";
-import Button from "@/components/ui/button.astro";
-import { cn } from "@/lib/utiles";
+import Sheet from "@/components/helper/sheet.helper.astro";
+import ArchiveCard from "@/components/helper/card.helper.astro";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/layouts/Header.astro";
 import Footer from "@/layouts/Footer.astro";
-import FocusIn from "@/components/FocusIn.astro";
-import BlogGrid from "@/components/BlogGrid.astro";
-import { getLocale, getMessages, useTranslations } from "@/lib/i18n";
+import { getLocale, getMessages } from "@/lib/i18n";
 import {
   formatBlogDate,
   getArticleCategory,
   getBlogArchive,
-  getBlogCategories,
+  getBlogYear,
 } from "@/service/blogs.service";
 
 const locale = getLocale(Astro);
 const m = getMessages(locale);
-const t = useTranslations(locale);
-
 const articles = await getBlogArchive();
-const categories = getBlogCategories(articles);
-const [lead, ...rest] = articles;
-const ogImage = lead?.thumbnail;
+const categories = [
+  ...new Set(articles.map(getArticleCategory).filter(Boolean)),
+].sort((a, b) => a.localeCompare(b, locale));
+const years = articles
+  .map((article) => Number(getBlogYear(article.createdAt)))
+  .filter((year) => Number.isFinite(year));
+const yearRange =
+  years.length > 0 ? `${Math.min(...years)} — ${Math.max(...years)}` : "";
+const total = String(articles.length).padStart(2, "0");
+const shown = m.blogPage.shown
+  .replace("{visible}", String(articles.length).padStart(2, "0"))
+  .replace("{total}", total);
+const restCount = m.blogPage.entries.replace(
+  "{count}",
+  String(Math.max(articles.length - 1, 0)).padStart(2, "0"),
+);
+const readLabel = m.blogPage.read.replace(/\s*→\s*$/u, "");
+const ogImage = articles[0]?.thumbnail;
+const chipClass =
+  "rounded-full border border-border px-3.5 py-1.5 text-xs text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background";
+const dockClass =
+  "border-y border-border [&.is-dock-prep]:fixed [&.is-docked]:fixed [&.is-dock-prep]:z-[45] [&.is-docked]:z-[45] [&.is-dock-prep]:bottom-[calc(0.85rem+env(safe-area-inset-bottom))] [&.is-docked]:bottom-[calc(0.85rem+env(safe-area-inset-bottom))] [&.is-dock-prep]:inset-x-0 [&.is-docked]:inset-x-0 [&.is-dock-prep]:mx-auto [&.is-docked]:mx-auto [&.is-dock-prep]:w-[min(32rem,calc(100vw-2rem))] [&.is-docked]:w-[min(32rem,calc(100vw-2rem))] [&.is-dock-prep]:rounded-full [&.is-docked]:rounded-full [&.is-dock-prep]:border [&.is-docked]:border [&.is-dock-prep]:bg-background/90 [&.is-docked]:bg-background/90 [&.is-dock-prep]:shadow-2xl [&.is-docked]:shadow-2xl [&.is-dock-prep]:backdrop-blur-xl [&.is-docked]:backdrop-blur-xl [&.is-dock-prep]:translate-y-[calc(100%+1.25rem)] [&.is-dock-prep]:transition-none [&.is-docked]:translate-y-0 [&.is-docked]:transition-transform [&.is-docked]:duration-700 [&.is-docked]:ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:[&.is-docked]:transition-none";
 ---
 
 <Layout
@@ -32,143 +46,255 @@ const ogImage = lead?.thumbnail;
 >
   <Header />
 
-  <main class="min-h-screen bg-background pt-28 text-foreground">
-    <section class="mx-auto container px-4 md:px-6">
-      <FocusIn>
-        <div
-          class="flex items-baseline justify-between gap-6 border-b border-border pb-4"
-        >
-          <p class="font-mono text-xs tracking-[0.24em] uppercase">
+  <main>
+    <section class="mx-auto w-full container px-6 pb-14 pt-36 md:pb-20">
+      <div class="grid items-end gap-8 lg:grid-cols-[1fr_390px]">
+        <div>
+          <p class="flex items-center gap-3 text-sm text-muted-foreground">
+            <span class="h-px w-8 bg-foreground"></span>
             {m.blogPage.mastheadEyebrow}
           </p>
-          <p
-            data-blog-count
-            class="hidden font-mono text-xs tracking-[0.24em] uppercase md:block"
-          >
-            {t("blogPage.entries", { count: articles.length })}
-          </p>
+          <h1 class="mt-5 text-6xl font-normal leading-[0.98] tracking-[-0.045em] sm:text-7xl md:text-8xl">
+            {m.blogPage.titleLine1}
+            <br />
+            {m.blogPage.titleLine2.replace(/[.\u3002]+$/u, "")}
+            <span class="text-accent">.</span>
+          </h1>
         </div>
-        <h1
-          class="mt-5 font-display text-4xl leading-[1.05] tracking-tight md:text-6xl"
-        >
-          {m.blogPage.titleLine1}
-          <br />
-          <span class="italic">{m.blogPage.titleLine2}</span>
-        </h1>
-        <p class="mt-4 max-w-xl text-sm leading-relaxed">
-          {m.blogPage.subtitle}
-        </p>
-      </FocusIn>
-    </section>
-
-    <section class="mt-10 border-y border-border">
-      <div class="mx-auto container px-4 py-3 md:px-6">
-        <div
-          class="flex flex-wrap items-center gap-x-5 gap-y-1.5 font-mono text-xs tracking-[0.18em]"
-          role="tablist"
-          aria-label={m.blogPage.filterAria}
-          data-blog-filters
-        >
-          {
-            categories.map((category) => (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                role="tab"
-                data-blog-filter={category}
-                aria-selected={category === "All" ? "true" : "false"}
-                class={cn(
-                  "h-auto rounded-none bg-transparent px-0 py-0 font-mono text-xs tracking-[0.18em] hover:bg-transparent",
-                  category === "All"
-                    ? "text-foreground"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                <span
-                  data-blog-prefix
-                  class:list={[{ hidden: category !== "All" }]}
-                >
-                  —{" "}
-                </span>
-                {category === "All" ? m.blogPage.filterAll : category}
-              </Button>
-            ))
-          }
+        <div class="lg:pb-1">
+          <p class="text-base leading-7 text-muted-foreground">
+            {m.blogPage.subtitle}
+          </p>
+          <div class="mt-6 flex items-center gap-4 border-t border-border pt-4 font-mono text-xs text-muted-foreground">
+            <span class="text-foreground">
+              {m.blogPage.entries.replace(
+                "{count}",
+                String(articles.length).padStart(2, "0"),
+              )}
+            </span>
+            {yearRange && (
+              <>
+                <span class="h-1 w-1 rounded-full bg-muted-foreground"></span>
+                <span>{yearRange}</span>
+              </>
+            )}
+          </div>
         </div>
       </div>
     </section>
 
-    <div data-blog-root>
-      {
-        lead && (
-          <section
-            class="border-b border-border"
-            data-blog-lead
-            data-blog-category={getArticleCategory(lead)}
-          >
-            <div class="mx-auto grid container grid-cols-1 gap-8 py-10 md:grid-cols-12 md:gap-10 md:py-14">
-              <div class="md:col-span-7">
-                <a
-                  href={`/blog/${lead.slug}`}
-                  data-cursor="focus"
-                  data-cursor-label="Read"
-                  class="group block bg-surface"
+    <div
+      data-blog-archive
+      data-shown-template={m.blogPage.shown}
+      data-entries-template={m.blogPage.entries}
+    >
+      <div data-blog-filter-slot>
+        <section
+          class={dockClass}
+          data-blog-filter-bar
+          aria-label={m.blogPage.filterAria}
+        >
+          <div class="mx-auto w-full container px-6 py-5 [[data-blog-filter-bar].is-dock-prep_&]:max-w-none [[data-blog-filter-bar].is-docked_&]:max-w-none [[data-blog-filter-bar].is-dock-prep_&]:py-1.5 [[data-blog-filter-bar].is-docked_&]:py-1.5 [[data-blog-filter-bar].is-dock-prep_&]:pr-2 [[data-blog-filter-bar].is-docked_&]:pr-2 [[data-blog-filter-bar].is-dock-prep_&]:pl-3.5 [[data-blog-filter-bar].is-docked_&]:pl-3.5">
+            <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between [[data-blog-filter-bar].is-dock-prep_&]:flex-row [[data-blog-filter-bar].is-docked_&]:flex-row [[data-blog-filter-bar].is-dock-prep_&]:items-center [[data-blog-filter-bar].is-docked_&]:items-center [[data-blog-filter-bar].is-dock-prep_&]:gap-2 [[data-blog-filter-bar].is-docked_&]:gap-2">
+              <label class="relative block w-full lg:max-w-85 [[data-blog-filter-bar].is-dock-prep_&]:min-w-0 [[data-blog-filter-bar].is-docked_&]:min-w-0 [[data-blog-filter-bar].is-dock-prep_&]:max-w-none [[data-blog-filter-bar].is-docked_&]:max-w-none [[data-blog-filter-bar].is-dock-prep_&]:flex-1 [[data-blog-filter-bar].is-docked_&]:flex-1">
+                <span class="sr-only">{m.blogPage.searchLabel}</span>
+                <svg
+                  class="pointer-events-none absolute top-1/2 left-0 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  aria-hidden="true"
                 >
-                  <SafeImage
-                    src={lead.thumbnail}
-                    alt={lead.title}
-                    loading="eager"
-                    imgClass="aspect-video w-full object-contain grayscale-[0.15] transition-[filter] duration-700 ease-cinematic group-hover:grayscale-0"
-                  />
-                </a>
-              </div>
-              <div class="flex flex-col justify-center md:col-span-5">
-                <p class="font-mono text-xs tracking-[0.24em] uppercase">
-                  {m.blogPage.featured} · {getArticleCategory(lead)}
-                </p>
-                <h2 class="mt-3 font-display text-2xl leading-[1.1] tracking-tight md:text-4xl">
-                  <a
-                    href={`/blog/${lead.slug}`}
-                    data-cursor="focus"
-                    data-cursor-label="Read"
-                    class="transition-colors hover:text-accent"
+                  <circle cx="11" cy="11" r="7"></circle>
+                  <path d="m20 20-3.5-3.5"></path>
+                </svg>
+                <input
+                  type="search"
+                  data-blog-search
+                  placeholder={m.blogPage.searchPlaceholder}
+                  class="h-10 w-full border-b border-border bg-transparent pr-8 pl-7 text-sm outline-none transition-colors placeholder:text-muted-foreground focus:border-foreground"
+                />
+                <button
+                  type="button"
+                  data-blog-clear
+                  hidden
+                  aria-label={m.blogPage.clearSearch}
+                  class="absolute top-1/2 right-0 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                >
+                  <svg
+                    class="h-4 w-4"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.75"
+                    aria-hidden="true"
                   >
-                    {lead.title}
-                  </a>
-                </h2>
-                <p class="mt-3 text-sm leading-relaxed">{lead.description}</p>
-                <div class="mt-5 flex items-center gap-4 font-mono text-xs tracking-[0.18em]">
-                  <span>{formatBlogDate(lead.createdAt, locale)}</span>
-                  <span class="h-px flex-1 bg-border" />
-                  <a
-                    href={`/blog/${lead.slug}`}
-                    data-cursor="focus"
-                    data-cursor-label="Read"
-                    class="text-foreground transition-colors hover:text-accent"
-                  >
-                    {m.blogPage.read}
-                  </a>
-                </div>
-              </div>
+                    <path d="M4 4l16 16"></path>
+                    <path d="M20 4 4 20"></path>
+                  </svg>
+                </button>
+              </label>
+
+              <p
+                class="font-mono text-xs text-muted-foreground [[data-blog-filter-bar].is-dock-prep_&]:hidden [[data-blog-filter-bar].is-docked_&]:hidden"
+                data-blog-count
+                aria-live="polite"
+              >
+                {shown}
+              </p>
+              <button
+                type="button"
+                class="hidden shrink-0 items-center gap-1.5 rounded-full border border-border px-2.5 py-1.5 text-xs text-foreground [&_svg]:size-3.5 [[data-blog-filter-bar].is-dock-prep_&]:inline-flex [[data-blog-filter-bar].is-docked_&]:inline-flex"
+                data-sheet-open="blog-category-sheet"
+                aria-haspopup="dialog"
+                aria-controls="blog-category-sheet"
+              >
+                <span data-blog-category-label>{m.blogPage.filterAll}</span>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  aria-hidden="true"
+                >
+                  <path d="m6 9 6 6 6-6"></path>
+                </svg>
+              </button>
             </div>
-          </section>
-        )
-      }
+
+            <div class="mt-5 flex flex-wrap gap-2 [[data-blog-filter-bar].is-dock-prep_&]:hidden [[data-blog-filter-bar].is-docked_&]:hidden">
+              <button
+                type="button"
+                data-blog-category="all"
+                aria-pressed="true"
+                class={chipClass}
+              >
+                {m.blogPage.filterAll}
+              </button>
+              {categories.map((category) => (
+                <button
+                  type="button"
+                  data-blog-category={category}
+                  aria-pressed="false"
+                  class={chipClass}
+                >
+                  {category}
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
+      </div>
 
       <section
+        class="mx-auto w-full container px-6 py-10 md:py-14"
         aria-label={m.blogPage.listAria}
-        class="mx-auto container px-4 pb-16 md:px-6"
       >
-        <BlogGrid articles={rest} />
-
-        <p
+        <div
           data-blog-empty
-          class="hidden py-16 text-center font-display text-2xl italic"
+          hidden
+          class="border-y border-border py-24 text-center"
         >
-          {m.blogPage.empty}
-        </p>
+          <p class="text-2xl">{m.blogPage.emptyTitle}</p>
+          <p class="mt-3 text-sm text-muted-foreground">
+            {m.blogPage.emptyBody}
+          </p>
+          <button
+            type="button"
+            data-blog-reset
+            class="mt-7 rounded-full border border-border px-5 py-2.5 text-sm transition hover:border-foreground/40"
+          >
+            {m.blogPage.reset}
+          </button>
+        </div>
+
+        <div data-blog-leads>
+          {articles.map((article, index) => (
+            <article
+              data-blog-lead
+              data-blog-slug={article.slug}
+              data-blog-title={article.title}
+              data-blog-tag={getArticleCategory(article)}
+              hidden={index !== 0}
+            >
+              <ArchiveCard
+                variant="cover"
+                href={`/blog/${article.slug}`}
+                title={article.title}
+                image={article.thumbnail}
+                tag={getArticleCategory(article)}
+                meta={formatBlogDate(article.createdAt, locale)}
+                badge={m.blogPage.featured}
+                action={readLabel}
+                loading={index === 0 ? "eager" : "lazy"}
+                cursorLabel="Read"
+              />
+            </article>
+          ))}
+        </div>
+
+        <div data-blog-rest hidden={articles.length < 2}>
+          <div class="mb-8 mt-16 flex items-center justify-between border-b border-border pb-4">
+            <h2 class="text-xl">{m.blogPage.moreEntries}</h2>
+            <span
+              data-blog-rest-count
+              class="font-mono text-xs text-muted-foreground"
+            >
+              {restCount}
+            </span>
+          </div>
+          <div class="grid gap-x-7 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+            {articles.map((article, index) => (
+              <article
+                data-blog-card
+                data-blog-slug={article.slug}
+                data-blog-title={article.title}
+                data-blog-tag={getArticleCategory(article)}
+                hidden={index === 0}
+              >
+                <ArchiveCard
+                  variant="grid"
+                  href={`/blog/${article.slug}`}
+                  title={article.title}
+                  image={article.thumbnail}
+                  tag={getArticleCategory(article)}
+                  meta={formatBlogDate(article.createdAt, locale)}
+                  index={String(index + 1).padStart(2, "0")}
+                  cursorLabel="Read"
+                />
+              </article>
+            ))}
+          </div>
+        </div>
       </section>
+
+      <Sheet
+        id="blog-category-sheet"
+        title={m.blogPage.categorySheet}
+        closeLabel={m.blogPage.closeSheet}
+      >
+        <div class="flex flex-wrap gap-2">
+          <button
+            type="button"
+            data-blog-category="all"
+            aria-pressed="true"
+            class={chipClass}
+          >
+            {m.blogPage.filterAll}
+          </button>
+          {categories.map((category) => (
+            <button
+              type="button"
+              data-blog-category={category}
+              aria-pressed="false"
+              class={chipClass}
+            >
+              {category}
+            </button>
+          ))}
+        </div>
+      </Sheet>
     </div>
   </main>
 
@@ -176,19 +302,190 @@ const ogImage = lead?.thumbnail;
 </Layout>
 
 <script>
-  import { bindBlogFilters } from "@/service/blogs.client";
+  function bindBlogArchive(root: ParentNode = document) {
+    const archive = root.querySelector<HTMLElement>("[data-blog-archive]");
+    if (!archive || archive.dataset.filterBound === "true") return;
+    archive.dataset.filterBound = "true";
 
-  function initBlogFilters() {
-    bindBlogFilters();
-  }
+    const leads = [
+      ...archive.querySelectorAll<HTMLElement>("[data-blog-lead]"),
+    ];
+    const cards = [
+      ...archive.querySelectorAll<HTMLElement>("[data-blog-card]"),
+    ];
+    const input = archive.querySelector<HTMLInputElement>("[data-blog-search]");
+    const clear = archive.querySelector<HTMLButtonElement>("[data-blog-clear]");
+    const count = archive.querySelector<HTMLElement>("[data-blog-count]");
+    const rest = archive.querySelector<HTMLElement>("[data-blog-rest]");
+    const restCount = archive.querySelector<HTMLElement>(
+      "[data-blog-rest-count]",
+    );
+    const empty = archive.querySelector<HTMLElement>("[data-blog-empty]");
+    const leadsWrap = archive.querySelector<HTMLElement>("[data-blog-leads]");
+    const shownTemplate =
+      archive.dataset.shownTemplate ?? "{visible} / {total}";
+    const entriesTemplate = archive.dataset.entriesTemplate ?? "{count}";
+    const articleTotal = String(cards.length).padStart(2, "0");
+    const lang = document.documentElement.lang || "id";
+    let category = "all";
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initBlogFilters, {
-      once: true,
+    const paintCategory = () => {
+      let labelText = category;
+      archive
+        .querySelectorAll<HTMLButtonElement>("[data-blog-category]")
+        .forEach((button) => {
+          const active = (button.dataset.blogCategory || "all") === category;
+          button.setAttribute("aria-pressed", String(active));
+          if (active) labelText = button.textContent?.trim() || labelText;
+        });
+      const label = archive.querySelector<HTMLElement>(
+        "[data-blog-category-label]",
+      );
+      if (label) label.textContent = labelText;
+    };
+
+    const apply = () => {
+      const search = (input?.value ?? "").trim().toLocaleLowerCase(lang);
+      let visible = 0;
+      let featured = false;
+
+      for (const card of cards) {
+        const slug = card.dataset.blogSlug ?? "";
+        const lead = leads.find((item) => item.dataset.blogSlug === slug);
+        const haystack =
+          `${card.dataset.blogTitle ?? ""} ${card.dataset.blogTag ?? ""}`.toLocaleLowerCase(
+            lang,
+          );
+        const tag = card.dataset.blogTag ?? "";
+        const show =
+          (category === "all" || tag === category) &&
+          (!search || haystack.includes(search));
+
+        if (!show) {
+          card.hidden = true;
+          if (lead) lead.hidden = true;
+          continue;
+        }
+
+        visible += 1;
+        if (!featured) {
+          if (lead) lead.hidden = false;
+          card.hidden = true;
+          featured = true;
+          continue;
+        }
+
+        if (lead) lead.hidden = true;
+        card.hidden = false;
+        const number = card.querySelector<HTMLElement>("[data-blog-no]");
+        if (number) {
+          number.textContent = String(visible).padStart(2, "0");
+        }
+      }
+
+      if (count) {
+        count.textContent = shownTemplate
+          .replace("{visible}", String(visible).padStart(2, "0"))
+          .replace("{total}", articleTotal);
+      }
+      if (restCount) {
+        restCount.textContent = entriesTemplate.replace(
+          "{count}",
+          String(Math.max(visible - 1, 0)).padStart(2, "0"),
+        );
+      }
+      if (empty) empty.hidden = visible !== 0;
+      if (leadsWrap) leadsWrap.hidden = visible === 0;
+      if (rest) rest.hidden = visible < 2;
+      if (clear) clear.hidden = !(input?.value ?? "");
+    };
+
+    input?.addEventListener("input", apply);
+    clear?.addEventListener("click", () => {
+      if (input) input.value = "";
+      apply();
+      input?.focus();
     });
-  } else {
-    initBlogFilters();
+
+    archive
+      .querySelectorAll<HTMLButtonElement>("[data-blog-category]")
+      .forEach((button) => {
+        button.addEventListener("click", () => {
+          category = button.dataset.blogCategory || "all";
+          paintCategory();
+          apply();
+          const sheet = button.closest("dialog");
+          if (sheet instanceof HTMLDialogElement && sheet.open) {
+            sheet.querySelector<HTMLElement>("[data-sheet-close]")?.click();
+          }
+        });
+      });
+
+    archive
+      .querySelector("[data-blog-reset]")
+      ?.addEventListener("click", () => {
+        if (input) input.value = "";
+        category = "all";
+        paintCategory();
+        apply();
+        input?.focus();
+      });
+
+    bindBlogDock(archive);
   }
 
-  document.addEventListener("astro:page-load", initBlogFilters);
+  function bindBlogDock(archive: HTMLElement) {
+    const slot = archive.querySelector<HTMLElement>("[data-blog-filter-slot]");
+    const bar = archive.querySelector<HTMLElement>("[data-blog-filter-bar]");
+    if (!slot || !bar) return;
+
+    const reduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    let docked = false;
+
+    const showDock = () => {
+      if (docked) return;
+      docked = true;
+      slot.style.height = `${bar.offsetHeight}px`;
+      bar.classList.add("is-dock-prep");
+      void bar.offsetWidth;
+
+      if (reduced) {
+        bar.classList.remove("is-dock-prep");
+        bar.classList.add("is-docked");
+        return;
+      }
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          if (!docked) return;
+          bar.classList.remove("is-dock-prep");
+          bar.classList.add("is-docked");
+        });
+      });
+    };
+
+    const hideDock = () => {
+      if (!docked) return;
+      docked = false;
+      bar.classList.remove("is-docked", "is-dock-prep");
+      slot.style.height = "";
+    };
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry) return;
+      const passed = entry.boundingClientRect.bottom <= 0;
+      if (passed) showDock();
+      else hideDock();
+    });
+    observer.observe(slot);
+  }
+
+  function initBlogArchive() {
+    bindBlogArchive();
+  }
+
+  initBlogArchive();
+  document.addEventListener("astro:page-load", initBlogArchive);
 </script>

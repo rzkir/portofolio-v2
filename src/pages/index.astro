@@ -7,8 +7,8 @@ import CodingStats from "@/components/CodingStats.astro";
 import HeroSection from "@/components/HeroSection.astro";
 import GuestNotesTeaser from "@/components/GuestNotesTeaser.astro";
 import FocusIn from "@/components/FocusIn.astro";
-import CareerLayout from "@/components/CareerLayout.astro";
 import { getCredentialsCount } from "@/service/archivments.service";
+import { getCareers } from "@/service/career.service";
 import { getWorksCount } from "@/service/works.service";
 import { getLocale, getMessages } from "@/lib/i18n";
 import { getDefaultOgImage } from "@/lib/metadata";
@@ -19,10 +19,23 @@ const m = getMessages(locale);
 
 const ogImage = getDefaultOgImage(Astro.site);
 
-const [projectCount, certificationCount] = await Promise.all([
+const [projectCount, certificationCount, careers] = await Promise.all([
   getWorksCount(),
   getCredentialsCount(),
+  getCareers(),
 ]);
+
+const careerYears = careers.flatMap((career) =>
+  [...career.range.matchAll(/\d{4}/g)].map((match) => Number(match[0])),
+);
+const careerSpan =
+  careerYears.length > 0
+    ? `${Math.min(...careerYears)} — ${Math.max(...careerYears)}`
+    : "";
+
+function isCurrentCareer(range: string): boolean {
+  return /(?:present|sekarang|now|current)$/i.test(range.trim());
+}
 
 const facts = [
   [m.home.metaLocation, m.home.metaLocationValue],
@@ -132,9 +145,121 @@ const stats = [
       </dl>
     </section>
 
-    <CareerLayout />
+    <section
+      id="pengalaman"
+      data-career
+      class="mx-auto container scroll-mt-28 border-t border-border px-4 py-16 md:px-6 md:py-24 lg:py-28"
+    >
+      <div class="grid gap-10 md:gap-12 lg:grid-cols-[minmax(0,280px)_minmax(0,1fr)] lg:gap-16 xl:grid-cols-[320px_1fr] xl:gap-20">
+        <div class="lg:sticky lg:top-32 lg:self-start">
+          <p class="flex items-center gap-3 text-sm text-muted-foreground">
+            <span class="h-px w-8 bg-foreground"></span>
+            {m.career.eyebrow}
+          </p>
+          <h2 class="mt-5 text-4xl font-normal leading-[1.08] tracking-normal sm:text-5xl lg:text-6xl">
+            <span class="block sm:inline lg:block">{m.career.titleLead}</span>{" "}
+            <span class="block sm:inline lg:block">
+              {m.career.titleMuted}<span class="text-accent">.</span>
+            </span>
+          </h2>
+          <p class="mt-5 max-w-prose text-base leading-relaxed text-muted-foreground lg:mt-6 lg:max-w-70">
+            {m.career.summary}
+          </p>
+          <div class="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border pt-5 text-sm text-muted-foreground lg:mt-8">
+            {careerSpan && <span class="font-mono text-foreground">{careerSpan}</span>}
+            {careerSpan && <span class="size-1 rounded-full bg-muted-foreground"></span>}
+            <span>{m.career.positions.replace("{count}", String(careers.length))}</span>
+          </div>
+        </div>
+
+        <ol class="relative border-l border-border pl-5 sm:pl-8">
+          {
+            careers.map((career, index) => {
+              const current = isCurrentCareer(career.range);
+              return (
+                <li data-career-item class="group relative pb-4 last:pb-0 sm:pb-5">
+                  <span
+                    data-career-node
+                    aria-hidden="true"
+                    class="absolute top-7 -left-[25px] size-[9px] rounded-full bg-muted-foreground ring-4 ring-background transition-colors duration-300 group-[.is-active]:bg-accent sm:top-8 sm:-left-[37px]"
+                  />
+                  <article class="rounded-lg border border-border bg-card/40 p-4 transition-colors duration-300 group-[.is-active]:border-foreground/25 group-[.is-active]:bg-card hover:border-foreground/25 hover:bg-card sm:p-6 lg:p-7">
+                    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                      <p class="font-mono text-xs leading-relaxed text-muted-foreground">
+                        {career.range}
+                      </p>
+                      {current && (
+                        <span class="inline-flex items-center gap-1.5 text-xs text-accent">
+                          <span class="size-1 rounded-full bg-accent"></span>
+                          {m.career.active}
+                        </span>
+                      )}
+                    </div>
+                    <h3 class="mt-3 text-lg leading-snug font-medium sm:mt-4 sm:text-2xl">
+                      {career.role}
+                    </h3>
+                    <p class="mt-1.5 text-sm text-foreground/80">{career.org}</p>
+                    <p class="mt-4 border-t border-border pt-4 text-sm leading-7 whitespace-pre-line text-muted-foreground sm:mt-5">
+                      {career.desc}
+                    </p>
+                    <span class="sr-only">{index + 1}</span>
+                  </article>
+                </li>
+              );
+            })
+          }
+        </ol>
+      </div>
+    </section>
     <CodingStats />
     <GuestNotesTeaser />
   </main>
   <Footer />
 </Layout>
+
+<script>
+  function bindCareer(root: HTMLElement) {
+    if (root.dataset.bound === "true") return;
+    root.dataset.bound = "true";
+
+    const items = [...root.querySelectorAll<HTMLElement>("[data-career-item]")];
+    if (items.length === 0) return;
+
+    const sync = () => {
+      const trigger = window.innerHeight * 0.42;
+      let active = 0;
+
+      items.forEach((item, index) => {
+        if (item.getBoundingClientRect().top <= trigger) active = index;
+      });
+
+      items.forEach((item, index) => {
+        const on = index === active;
+        item.classList.toggle("is-active", on);
+        if (on) item.setAttribute("data-active", "true");
+        else item.removeAttribute("data-active");
+      });
+    };
+
+    sync();
+    window.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("resize", sync);
+
+    document.addEventListener(
+      "astro:before-preparation",
+      () => {
+        window.removeEventListener("scroll", sync);
+        window.removeEventListener("resize", sync);
+        root.dataset.bound = "false";
+      },
+      { once: true },
+    );
+  }
+
+  function initCareer() {
+    document.querySelectorAll<HTMLElement>("[data-career]").forEach(bindCareer);
+  }
+
+  initCareer();
+  document.addEventListener("astro:page-load", initCareer);
+</script>

@@ -1,9 +1,11 @@
 ---
+import SafeImage from "@/components/SafeImage.astro";
+import Sheet from "@/components/helper/sheet.helper.astro";
+import AchievementDialog from "@/components/dialog/dialog.achievements.astro";
+import ArrowUpRight from "@/components/svg/arrow-up-right.astro";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/layouts/Header.astro";
 import Footer from "@/layouts/Footer.astro";
-import FocusIn from "@/components/FocusIn.astro";
-import CredentialsGrid from "@/components/CredentialsGrid.astro";
 import { getLocale, getMessages } from "@/lib/i18n";
 import { getDefaultOgImage } from "@/lib/metadata";
 import { getCredentialsArchive } from "@/service/archivments.service";
@@ -12,6 +14,24 @@ const locale = getLocale(Astro);
 const m = getMessages(locale);
 const ogImage = getDefaultOgImage(Astro.site);
 const credentials = await getCredentialsArchive();
+const issuers = [
+  ...new Set(credentials.map((item) => item.issuer).filter(Boolean)),
+].sort((a, b) => a.localeCompare(b, locale));
+const years = credentials
+  .map((item) => Number(item.year))
+  .filter((year) => Number.isFinite(year));
+const yearRange =
+  years.length > 0 ? `${Math.min(...years)} — ${Math.max(...years)}` : "";
+const total = String(credentials.length).padStart(2, "0");
+const shown = m.achievementsPage.shown
+  .replace("{visible}", total)
+  .replace("{total}", total);
+const title = m.achievementsPage.title.replace(/[.\u3002]+$/u, "");
+const ctaLabel = m.common.startProject.replace(/\s*→\s*$/u, "");
+const chipClass =
+  "rounded-full border border-border px-3.5 py-1.5 text-xs text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background";
+const dockClass =
+  "border-y border-border [&.is-dock-prep]:fixed [&.is-docked]:fixed [&.is-dock-prep]:z-[45] [&.is-docked]:z-[45] [&.is-dock-prep]:bottom-[calc(0.85rem+env(safe-area-inset-bottom))] [&.is-docked]:bottom-[calc(0.85rem+env(safe-area-inset-bottom))] [&.is-dock-prep]:inset-x-0 [&.is-docked]:inset-x-0 [&.is-dock-prep]:mx-auto [&.is-docked]:mx-auto [&.is-dock-prep]:w-[min(32rem,calc(100vw-2rem))] [&.is-docked]:w-[min(32rem,calc(100vw-2rem))] [&.is-dock-prep]:rounded-full [&.is-docked]:rounded-full [&.is-dock-prep]:border [&.is-docked]:border [&.is-dock-prep]:bg-background/90 [&.is-docked]:bg-background/90 [&.is-dock-prep]:shadow-2xl [&.is-docked]:shadow-2xl [&.is-dock-prep]:backdrop-blur-xl [&.is-docked]:backdrop-blur-xl [&.is-dock-prep]:translate-y-[calc(100%+1.25rem)] [&.is-dock-prep]:transition-none [&.is-docked]:translate-y-0 [&.is-docked]:transition-transform [&.is-docked]:duration-700 [&.is-docked]:ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:[&.is-docked]:transition-none";
 ---
 
 <Layout
@@ -21,70 +41,471 @@ const credentials = await getCredentialsArchive();
 >
   <Header />
 
-  <main class="pt-28">
-    <section class="mx-auto container px-4 pb-12 md:px-6">
-      <FocusIn delay={60}>
-        <p class="mb-4 font-mono text-xs tracking-[0.2em] uppercase">
-          {m.achievementsPage.eyebrow}
-        </p>
-        <div
-          class="flex flex-col gap-6 border-b border-border pb-10 md:flex-row md:items-end md:justify-between"
-        >
-          <h1
-            class="max-w-2xl text-balance font-display text-4xl italic leading-[0.95] md:text-6xl"
-          >
-            {m.achievementsPage.title}
-          </h1>
-          <p class="max-w-xs text-sm leading-relaxed">
-            {
-              m.achievementsPage.subtitle.replace(
-                "{count}",
-                String(credentials.length),
-              )
-            }
+  <main>
+    <section class="mx-auto w-full container px-6 pb-14 pt-36 md:pb-20">
+      <div class="grid items-end gap-8 lg:grid-cols-[1fr_390px]">
+        <div>
+          <p class="flex items-center gap-3 text-sm text-muted-foreground">
+            <span class="h-px w-8 bg-foreground"></span>
+            {m.achievementsPage.eyebrow}
           </p>
+          <h1 class="mt-5 text-6xl font-normal leading-[0.98] tracking-[-0.045em] sm:text-7xl md:text-8xl">
+            {title}
+            <span class="text-accent">.</span>
+          </h1>
         </div>
-      </FocusIn>
-    </section>
-
-    <section
-      class="mx-auto container px-4 pb-20 md:px-6"
-      aria-label={m.achievementsPage.listAria}
-    >
-      <CredentialsGrid
-        credentials={credentials}
-        idPrefix="archive-credential"
-      />
-    </section>
-
-    <section
-      class="border-t border-border bg-surface/40 px-4 py-10 md:px-6"
-      aria-label={m.common.ctaAria}
-    >
-      <div class="mx-auto container px-4 md:px-6">
-        <FocusIn class="grid items-end gap-12 md:grid-cols-12">
-          <div class="md:col-span-7">
-            <p class="mb-4 font-mono text-xs tracking-[0.2em] uppercase">
-              {m.common.collaboration}
-            </p>
-            <h2 class="font-display text-4xl italic leading-tight md:text-5xl">
-              {m.achievementsPage.ctaTitle}
-            </h2>
+        <div class="lg:pb-1">
+          <p class="text-base leading-7 text-muted-foreground">
+            {m.achievementsPage.subtitle.replace(
+              "{count}",
+              String(credentials.length),
+            )}
+          </p>
+          <div class="mt-6 flex flex-wrap items-center gap-4 border-t border-border pt-4 font-mono text-xs text-muted-foreground">
+            <span class="text-foreground">
+              {m.achievementsPage.certs.replace("{count}", total)}
+            </span>
+            <span class="h-1 w-1 rounded-full bg-muted-foreground"></span>
+            <span>
+              {m.achievementsPage.issuers.replace(
+                "{count}",
+                String(issuers.length),
+              )}
+            </span>
+            {yearRange && (
+              <>
+                <span class="h-1 w-1 rounded-full bg-muted-foreground"></span>
+                <span>{yearRange}</span>
+              </>
+            )}
           </div>
-          <div class="flex flex-wrap gap-3 md:col-span-5 md:justify-end">
-            <a
-              href="/#kontak"
-              data-cursor="focus"
-              data-cursor-label="Email"
-              class="rounded-full bg-foreground px-8 py-4 text-sm font-medium text-background transition-colors hover:bg-accent"
+        </div>
+      </div>
+    </section>
+
+    <div data-credential-archive data-shown-template={m.achievementsPage.shown}>
+      <div data-credential-filter-slot>
+        <section
+          class={dockClass}
+          data-credential-filter-bar
+          aria-label={m.achievementsPage.listAria}
+        >
+          <div class="mx-auto w-full container px-6 py-5 [[data-credential-filter-bar].is-dock-prep_&]:max-w-none [[data-credential-filter-bar].is-docked_&]:max-w-none [[data-credential-filter-bar].is-dock-prep_&]:py-1.5 [[data-credential-filter-bar].is-docked_&]:py-1.5 [[data-credential-filter-bar].is-dock-prep_&]:pr-2 [[data-credential-filter-bar].is-docked_&]:pr-2 [[data-credential-filter-bar].is-dock-prep_&]:pl-3.5 [[data-credential-filter-bar].is-docked_&]:pl-3.5">
+            <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between [[data-credential-filter-bar].is-dock-prep_&]:flex-row [[data-credential-filter-bar].is-docked_&]:flex-row [[data-credential-filter-bar].is-dock-prep_&]:items-center [[data-credential-filter-bar].is-docked_&]:items-center [[data-credential-filter-bar].is-dock-prep_&]:gap-2 [[data-credential-filter-bar].is-docked_&]:gap-2">
+              <label class="relative block w-full lg:max-w-85 [[data-credential-filter-bar].is-dock-prep_&]:min-w-0 [[data-credential-filter-bar].is-docked_&]:min-w-0 [[data-credential-filter-bar].is-dock-prep_&]:max-w-none [[data-credential-filter-bar].is-docked_&]:max-w-none [[data-credential-filter-bar].is-dock-prep_&]:flex-1 [[data-credential-filter-bar].is-docked_&]:flex-1">
+                <span class="sr-only">{m.achievementsPage.searchLabel}</span>
+                <svg
+                  class="pointer-events-none absolute top-1/2 left-0 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  aria-hidden="true"
+                >
+                  <circle cx="11" cy="11" r="7"></circle>
+                  <path d="m20 20-3.5-3.5"></path>
+                </svg>
+                <input
+                  type="search"
+                  data-credential-search
+                  placeholder={m.achievementsPage.searchPlaceholder}
+                  class="h-10 w-full border-b border-border bg-transparent pr-8 pl-7 text-sm outline-none transition-colors placeholder:text-muted-foreground focus:border-foreground"
+                />
+                <button
+                  type="button"
+                  data-credential-clear
+                  hidden
+                  aria-label={m.achievementsPage.clearSearch}
+                  class="absolute top-1/2 right-0 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                >
+                  <svg
+                    class="h-4 w-4"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.75"
+                    aria-hidden="true"
+                  >
+                    <path d="M4 4l16 16"></path>
+                    <path d="M20 4 4 20"></path>
+                  </svg>
+                </button>
+              </label>
+
+              <p
+                class="font-mono text-xs text-muted-foreground [[data-credential-filter-bar].is-dock-prep_&]:hidden [[data-credential-filter-bar].is-docked_&]:hidden"
+                data-credential-count
+                aria-live="polite"
+              >
+                {shown}
+              </p>
+              <button
+                type="button"
+                class="hidden shrink-0 items-center gap-1.5 rounded-full border border-border px-2.5 py-1.5 text-xs text-foreground [&_svg]:size-3.5 [[data-credential-filter-bar].is-dock-prep_&]:inline-flex [[data-credential-filter-bar].is-docked_&]:inline-flex"
+                data-sheet-open="credential-issuer-sheet"
+                aria-haspopup="dialog"
+                aria-controls="credential-issuer-sheet"
+              >
+                <span data-credential-issuer-label>
+                  {m.achievementsPage.all}
+                </span>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  aria-hidden="true"
+                >
+                  <path d="m6 9 6 6 6-6"></path>
+                </svg>
+              </button>
+            </div>
+
+            <div class="mt-5 flex flex-wrap gap-2 [[data-credential-filter-bar].is-dock-prep_&]:hidden [[data-credential-filter-bar].is-docked_&]:hidden">
+              <button
+                type="button"
+                data-credential-issuer="all"
+                aria-pressed="true"
+                class={chipClass}
+              >
+                {m.achievementsPage.all}
+              </button>
+              {issuers.map((issuer) => (
+                <button
+                  type="button"
+                  data-credential-issuer={issuer}
+                  aria-pressed="false"
+                  class={chipClass}
+                >
+                  {issuer}
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section
+        class="mx-auto w-full container px-6 py-12 md:py-16"
+        aria-label={m.achievementsPage.listAria}
+      >
+        <div
+          data-credential-empty
+          hidden
+          class="border-y border-border py-24 text-center"
+        >
+          <p class="text-2xl">{m.achievementsPage.emptyTitle}</p>
+          <p class="mt-3 text-sm text-muted-foreground">
+            {m.achievementsPage.emptyBody}
+          </p>
+          <button
+            type="button"
+            data-credential-reset
+            class="mt-7 rounded-full border border-border px-5 py-2.5 text-sm transition hover:border-foreground/40"
+          >
+            {m.achievementsPage.reset}
+          </button>
+        </div>
+
+        <div
+          data-credential-list
+          class="grid gap-x-7 gap-y-12 sm:grid-cols-2 lg:grid-cols-3"
+        >
+          {credentials.map((item) => (
+            <article
+              class="group"
+              data-credential-item
+              data-credential-title={item.title}
+              data-credential-issuer={item.issuer}
+              data-credential-year={item.year}
+              data-credential-image={item.imageUrl}
+              data-credential-code={item.code}
             >
-              {m.common.startProject}
-            </a>
-          </div>
-        </FocusIn>
+              <button
+                type="button"
+                data-dialog-open="credential-dialog"
+                data-credential-open
+                aria-label={`${m.achievementsPage.view} ${item.title}`}
+                class="relative aspect-4/3 w-full overflow-hidden rounded-lg border border-border bg-muted p-1"
+              >
+                <SafeImage
+                  src={item.imageUrl}
+                  alt={m.achievementsPage.imageAlt.replace(
+                    "{title}",
+                    item.title,
+                  )}
+                  loading="lazy"
+                  width={800}
+                  height={600}
+                  class="h-full"
+                  imgClass="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.04]"
+                />
+                <span class="absolute right-3 bottom-3 grid size-9 place-items-center rounded-full bg-background text-foreground">
+                  <svg
+                    class="size-4"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.75"
+                    aria-hidden="true"
+                  >
+                    <path d="M15 3h6v6"></path>
+                    <path d="M9 21H3v-6"></path>
+                    <path d="M21 3 14 10"></path>
+                    <path d="m3 21 7-7"></path>
+                  </svg>
+                </span>
+              </button>
+              <div class="mt-5 flex items-center justify-between gap-3 font-mono text-xs text-muted-foreground">
+                <span class="flex min-w-0 items-center gap-2">
+                  <svg
+                    class="size-3.5 shrink-0 text-accent"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.75"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="8" r="5"></circle>
+                    <path d="M8.5 12.5 7 21l5-2.5L17 21l-1.5-8.5"></path>
+                  </svg>
+                  <span class="truncate">{item.issuer}</span>
+                </span>
+                <span class="shrink-0">{item.year}</span>
+              </div>
+              <h2 class="mt-3 text-xl leading-snug">{item.title}</h2>
+              <div class="mt-5 flex items-center justify-between gap-3 border-t border-border pt-3">
+                <span class="font-mono text-xs text-muted-foreground">
+                  {item.code} / {total}
+                </span>
+                <button
+                  type="button"
+                  data-dialog-open="credential-dialog"
+                  data-credential-open
+                  class="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  {m.achievementsPage.view}
+                  <ArrowUpRight class="size-4" size={16} />
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <Sheet
+        id="credential-issuer-sheet"
+        title={m.achievementsPage.issuerSheet}
+        closeLabel={m.achievementsPage.closeSheet}
+      >
+        <div class="flex flex-wrap gap-2">
+          <button
+            type="button"
+            data-credential-issuer="all"
+            aria-pressed="true"
+            class={chipClass}
+          >
+            {m.achievementsPage.all}
+          </button>
+          {issuers.map((issuer) => (
+            <button
+              type="button"
+              data-credential-issuer={issuer}
+              aria-pressed="false"
+              class={chipClass}
+            >
+              {issuer}
+            </button>
+          ))}
+        </div>
+      </Sheet>
+
+      <AchievementDialog />
+    </div>
+
+    <section class="mx-auto w-full container px-6">
+      <div class="flex flex-col justify-between gap-8 border-y border-border py-12 md:flex-row md:items-center">
+        <div>
+          <p class="font-mono text-xs text-muted-foreground">
+            {m.common.collaboration}
+          </p>
+          <h2 class="mt-4 max-w-2xl text-3xl leading-tight md:text-4xl">
+            {m.achievementsPage.ctaTitle}
+          </h2>
+        </div>
+        <a
+          href="/#kontak"
+          data-cursor="focus"
+          data-cursor-label="Email"
+          class="inline-flex w-fit items-center gap-2 rounded-full bg-foreground px-5 py-3 text-sm text-background transition hover:opacity-90"
+        >
+          {ctaLabel}
+          <ArrowUpRight class="size-4" size={16} />
+        </a>
       </div>
     </section>
   </main>
 
   <Footer />
 </Layout>
+
+<script>
+  function bindCredentialArchive(root: ParentNode = document) {
+    const archive = root.querySelector<HTMLElement>(
+      "[data-credential-archive]",
+    );
+    if (!archive || archive.dataset.filterBound === "true") return;
+    archive.dataset.filterBound = "true";
+
+    const items = [
+      ...archive.querySelectorAll<HTMLElement>("[data-credential-item]"),
+    ];
+    const input = archive.querySelector<HTMLInputElement>(
+      "[data-credential-search]",
+    );
+    const clear = archive.querySelector<HTMLButtonElement>(
+      "[data-credential-clear]",
+    );
+    const count = archive.querySelector<HTMLElement>("[data-credential-count]");
+    const empty = archive.querySelector<HTMLElement>("[data-credential-empty]");
+    const list = archive.querySelector<HTMLElement>("[data-credential-list]");
+    const template = archive.dataset.shownTemplate ?? "{visible} / {total}";
+    const total = String(items.length).padStart(2, "0");
+    const lang = document.documentElement.lang || "id";
+    let issuer = "all";
+
+    const paintIssuer = () => {
+      let labelText = issuer;
+      archive
+        .querySelectorAll<HTMLButtonElement>("[data-credential-issuer]")
+        .forEach((button) => {
+          const active = (button.dataset.credentialIssuer || "all") === issuer;
+          button.setAttribute("aria-pressed", String(active));
+          if (active) labelText = button.textContent?.trim() || labelText;
+        });
+      const label = archive.querySelector<HTMLElement>(
+        "[data-credential-issuer-label]",
+      );
+      if (label) label.textContent = labelText;
+    };
+
+    const apply = () => {
+      const search = (input?.value ?? "").trim().toLocaleLowerCase(lang);
+      let visible = 0;
+
+      for (const item of items) {
+        const haystack =
+          `${item.dataset.credentialTitle ?? ""} ${item.dataset.credentialIssuer ?? ""}`.toLocaleLowerCase(
+            lang,
+          );
+        const tag = item.dataset.credentialIssuer ?? "";
+        const show =
+          (issuer === "all" || tag === issuer) &&
+          (!search || haystack.includes(search));
+        item.hidden = !show;
+        if (show) visible += 1;
+      }
+
+      if (count) {
+        count.textContent = template
+          .replace("{visible}", String(visible).padStart(2, "0"))
+          .replace("{total}", total);
+      }
+      if (empty) empty.hidden = visible !== 0;
+      if (list) list.hidden = visible === 0;
+      if (clear) clear.hidden = !(input?.value ?? "");
+    };
+
+    input?.addEventListener("input", apply);
+    clear?.addEventListener("click", () => {
+      if (input) input.value = "";
+      apply();
+      input?.focus();
+    });
+
+    archive
+      .querySelectorAll<HTMLButtonElement>("[data-credential-issuer]")
+      .forEach((button) => {
+        button.addEventListener("click", () => {
+          issuer = button.dataset.credentialIssuer || "all";
+          paintIssuer();
+          apply();
+          const sheet = button.closest("dialog");
+          if (sheet instanceof HTMLDialogElement && sheet.open) {
+            sheet.querySelector<HTMLElement>("[data-sheet-close]")?.click();
+          }
+        });
+      });
+
+    archive
+      .querySelector("[data-credential-reset]")
+      ?.addEventListener("click", () => {
+        if (input) input.value = "";
+        issuer = "all";
+        paintIssuer();
+        apply();
+        input?.focus();
+      });
+
+    bindCredentialDock(archive);
+  }
+
+  function bindCredentialDock(archive: HTMLElement) {
+    const slot = archive.querySelector<HTMLElement>(
+      "[data-credential-filter-slot]",
+    );
+    const bar = archive.querySelector<HTMLElement>(
+      "[data-credential-filter-bar]",
+    );
+    if (!slot || !bar) return;
+
+    const reduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    let docked = false;
+
+    const showDock = () => {
+      if (docked) return;
+      docked = true;
+      slot.style.height = `${bar.offsetHeight}px`;
+      bar.classList.add("is-dock-prep");
+      void bar.offsetWidth;
+
+      if (reduced) {
+        bar.classList.remove("is-dock-prep");
+        bar.classList.add("is-docked");
+        return;
+      }
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          if (!docked) return;
+          bar.classList.remove("is-dock-prep");
+          bar.classList.add("is-docked");
+        });
+      });
+    };
+
+    const hideDock = () => {
+      if (!docked) return;
+      docked = false;
+      bar.classList.remove("is-docked", "is-dock-prep");
+      slot.style.height = "";
+    };
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry) return;
+      const passed = entry.boundingClientRect.bottom <= 0;
+      if (passed) showDock();
+      else hideDock();
+    });
+    observer.observe(slot);
+  }
+
+  function initCredentialArchive() {
+    bindCredentialArchive();
+  }
+
+  initCredentialArchive();
+  document.addEventListener("astro:page-load", initCredentialArchive);
+</script>

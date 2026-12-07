@@ -1,0 +1,174 @@
+---
+import type { ImageMetadata } from "astro";
+import SafeImage from "@/components/SafeImage.astro";
+import ArrowUpRight from "@/components/svg/arrow-up-right.astro";
+
+interface Props {
+  variant?: "cover" | "grid" | "work";
+  href: string;
+  title: string;
+  image?: ImageMetadata | string;
+  alt?: string;
+  tag?: string;
+  meta?: string;
+  badge?: string;
+  action?: string;
+  index?: string;
+  loading?: "eager" | "lazy";
+  cursorLabel?: string;
+}
+
+const {
+  variant = "grid",
+  href,
+  title,
+  image,
+  alt = title,
+  tag = "",
+  meta = "",
+  badge = "",
+  action = "",
+  index = "",
+  loading = "lazy",
+  cursorLabel = "View",
+} = Astro.props;
+
+const coverGradient =
+  "pointer-events-none absolute inset-0 z-10 bg-[linear-gradient(to_top,rgb(0_0_0/0.92)_0%,rgb(0_0_0/0.78)_34%,rgb(0_0_0/0.28)_62%,transparent_100%)]";
+---
+
+{
+  variant === "cover" && (
+    <a
+      href={href}
+      data-cursor="focus"
+      data-cursor-label={cursorLabel}
+      class="group relative block overflow-hidden rounded-lg bg-muted"
+    >
+      <SafeImage
+        src={image}
+        alt={alt}
+        loading={loading}
+        width={1200}
+        height={680}
+        imgClass="aspect-4/5 w-full object-cover transition-transform duration-700 group-hover:scale-[1.025] sm:aspect-video"
+      />
+      <div class={coverGradient} />
+      <div class="absolute inset-x-0 bottom-0 z-20 p-6 text-white md:p-10">
+        <p class="mb-4 flex items-center gap-3 font-mono text-xs">
+          {badge && (
+            <span class="rounded-full border border-white/40 px-3 py-1">
+              {badge}
+            </span>
+          )}
+          {tag}
+        </p>
+        <h2 class="max-w-212.5 text-2xl font-normal leading-tight md:text-4xl">
+          {title}
+        </h2>
+        <div class="mt-6 flex items-center justify-between border-t border-white/30 pt-4 text-sm">
+          <span>{meta}</span>
+          <span class="flex items-center gap-2">
+            {action}
+            <ArrowUpRight class="size-5" size={20} />
+          </span>
+        </div>
+      </div>
+    </a>
+  )
+}
+
+{
+  variant === "grid" && (
+    <a href={href} data-cursor="focus" data-cursor-label={cursorLabel} class="group">
+      <SafeImage
+        src={image}
+        alt={alt}
+        loading={loading}
+        width={600}
+        height={375}
+        class="aspect-16/10 rounded-lg bg-muted"
+        imgClass="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+      />
+      <div class="mt-5 flex justify-between gap-3 font-mono text-[11px] text-muted-foreground">
+        <span>{tag}</span>
+        <span>{meta}</span>
+      </div>
+      <h3 class="mt-3 text-xl leading-snug transition-colors group-hover:text-accent">
+        {title}
+      </h3>
+      <div class="mt-5 flex items-center justify-between border-t border-border pt-3 text-muted-foreground">
+        <span data-blog-no class="font-mono text-xs">
+          {index}
+        </span>
+        <ArrowUpRight
+          class="size-4 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1"
+          size={16}
+        />
+      </div>
+    </a>
+  )
+}
+
+{
+  variant === "work" && (
+    <a href={href} class="group block">
+      <div class="relative aspect-4/3 overflow-hidden rounded-xl bg-muted ring-1 ring-border in-[.is-featured]:aspect-4/5 in-[.is-featured]:rounded-lg in-[.is-featured]:ring-0 sm:in-[.is-featured]:aspect-video">
+        <SafeImage
+          src={image}
+          alt={alt}
+          width={1200}
+          height={750}
+          loading={loading}
+          class="h-full w-full"
+          imgClass="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.035]"
+        />
+        {index && (
+          <span class="absolute top-4 left-4 z-20 rounded-full border border-border bg-background/80 px-3 py-1 font-mono text-[11px] text-foreground backdrop-blur-md in-[.is-featured]:hidden">
+            {index}
+          </span>
+        )}
+        <div
+          class:list={[
+            coverGradient,
+            "hidden in-[.is-featured]:block",
+          ]}
+        />
+        <div class="absolute inset-x-0 bottom-0 z-20 hidden p-6 text-white md:p-10 in-[.is-featured]:block">
+          <p class="mb-4 flex items-center gap-3 font-mono text-xs">
+            {badge && (
+              <span class="rounded-full border border-white/40 px-3 py-1">
+                {badge}
+              </span>
+            )}
+            {tag}
+          </p>
+          <h2 class="max-w-212.5 text-2xl font-normal leading-tight md:text-4xl">
+            {title}
+          </h2>
+          <div class="mt-6 flex items-center justify-between border-t border-white/30 pt-4 text-sm">
+            <span>{meta}</span>
+            <span class="flex items-center gap-2">
+              {action}
+              <ArrowUpRight class="size-5" size={20} />
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="mt-5 flex items-start justify-between gap-5 in-[.is-featured]:hidden">
+        <div>
+          <p class="font-mono text-[11px] tracking-[0.12em] text-muted-foreground uppercase">
+            {tag} · {meta}
+          </p>
+          <h2 class="text-2xl font-normal leading-[1.15] tracking-tight transition-colors group-hover:text-accent">
+            {title}
+          </h2>
+        </div>
+        <ArrowUpRight
+          class="mt-1 shrink-0 text-muted-foreground transition-all group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-foreground"
+          size={20}
+        />
+      </div>
+    </a>
+  )
+}

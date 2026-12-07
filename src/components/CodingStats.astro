@@ -10,27 +10,27 @@ const m = getMessages(locale);
 const stats = await getCodingStatsView(locale);
 
 const countUpClass =
-  "font-display text-5xl italic font-normal text-background dark:text-foreground md:text-6xl";
+  "font-display text-4xl italic font-normal leading-none text-background wrap-break-word dark:text-foreground sm:text-5xl md:text-6xl";
 const countUpSmClass =
-  "font-display text-3xl italic font-normal text-background dark:text-foreground";
+  "font-display text-2xl italic font-normal leading-none text-background wrap-break-word dark:text-foreground sm:text-3xl";
 const countUpXsClass =
-  "font-display text-2xl italic font-normal text-background dark:text-foreground md:text-3xl";
+  "font-display text-xl italic font-normal leading-none text-background wrap-break-word dark:text-foreground sm:text-2xl md:text-3xl";
 ---
 
 <section
-  class="coding-stats bg-accent px-4 py-20 text-background dark:text-foreground md:px-6"
+  class="coding-stats overflow-x-clip bg-accent py-14 text-background dark:text-foreground md:py-20"
   data-header-theme="inverse"
 >
-  <div class="mx-auto container px-4 md:px-6">
-    <FocusIn class="mb-16 flex items-end justify-between gap-6">
-      <div>
+  <div class="mx-auto container min-w-0 px-4 md:px-6">
+    <FocusIn class="mb-10 flex items-end justify-between gap-4 md:mb-16 md:gap-6">
+      <div class="min-w-0">
         <p
           class="mb-4 font-mono text-xs tracking-widest text-background/50 uppercase"
         >
           {m.codingStats.eyebrow}
         </p>
         <h2
-          class="font-display text-5xl leading-tight text-background dark:text-foreground italic md:text-6xl"
+          class="font-display text-4xl leading-tight text-background italic dark:text-foreground sm:text-5xl md:text-6xl"
         >
           {m.codingStats.title}
         </h2>
@@ -59,21 +59,21 @@ const countUpXsClass =
       ) : (
         <>
           <FocusIn
-            class="mb-12 flex flex-col gap-6 border border-background/20 p-6 md:flex-row md:items-center md:p-8"
+            class="mb-10 flex flex-col gap-6 border border-background/20 p-4 sm:p-6 md:mb-12 md:flex-row md:items-center md:p-8"
             delay={40}
           >
-            <div class="flex items-center gap-4">
+            <div class="flex min-w-0 items-center gap-4">
               <img
                 src={stats.profile.avatarUrl}
                 alt={stats.profile.name}
                 width={72}
                 height={72}
-                class="size-18 rounded-full border border-background/25 object-cover"
+                class="size-14 shrink-0 rounded-full border border-background/25 object-cover sm:size-18"
                 loading="lazy"
                 decoding="async"
               />
-              <div>
-                <p class="font-display text-2xl italic">{stats.profile.name}</p>
+              <div class="min-w-0">
+                <p class="truncate font-display text-2xl italic">{stats.profile.name}</p>
                 <a
                   href={stats.profile.profileUrl}
                   target="_blank"
@@ -84,8 +84,8 @@ const countUpXsClass =
                 </a>
               </div>
             </div>
-            <div class="grid flex-1 gap-4 border-t border-background/15 pt-6 md:border-t-0 md:border-l md:pt-0 md:pl-8">
-              <p class="font-mono text-xs leading-relaxed text-background/75">
+            <div class="grid min-w-0 flex-1 gap-4 border-t border-background/15 pt-6 md:border-t-0 md:border-l md:pt-0 md:pl-8">
+              <p class="font-mono text-xs leading-relaxed wrap-break-word text-background/75">
                 <span class="text-background/50">
                   {m.codingStats.workspace}
                 </span>
@@ -126,7 +126,7 @@ const countUpXsClass =
 
           <div class="mb-6 grid grid-cols-2 gap-px border-y border-background/20 bg-background/20 md:grid-cols-4">
             {stats.summaryStats.map((s, i) => (
-              <FocusIn class="bg-accent p-8 md:p-10" delay={i * 90}>
+              <FocusIn class="min-w-0 bg-accent p-4 sm:p-8 md:p-10" delay={i * 90}>
                 <p class="mb-3 font-mono text-xs tracking-widest text-background/50 uppercase">
                   {s.label}
                 </p>
@@ -138,9 +138,9 @@ const countUpXsClass =
             ))}
           </div>
 
-          <div class="mb-20 grid grid-cols-2 gap-px border-b border-background/20 bg-background/20 md:grid-cols-4">
+          <div class="mb-14 grid grid-cols-2 gap-px border-b border-background/20 bg-background/20 md:mb-20 md:grid-cols-4">
             {stats.secondaryStats.map((s, i) => (
-              <FocusIn class="bg-accent p-6 md:p-8" delay={360 + i * 70}>
+              <FocusIn class="min-w-0 bg-accent p-4 sm:p-6 md:p-8" delay={360 + i * 70}>
                 <p class="mb-2 font-mono text-xs tracking-widest text-background/50 uppercase">
                   {s.label}
                 </p>
@@ -152,11 +152,11 @@ const countUpXsClass =
             ))}
           </div>
 
-          <div class="grid items-start gap-16 lg:grid-cols-2">
-            <div class="space-y-12">
+          <div class="grid items-start gap-14 lg:grid-cols-2 lg:gap-16">
+            <div class="min-w-0 space-y-12">
               <div>
                 <FocusIn
-                  class="mb-6 flex items-center justify-between"
+                  class="mb-6 flex flex-wrap items-center justify-between gap-2"
                   delay={40}
                 >
                   <p class="font-mono text-xs tracking-widest uppercase">
@@ -171,16 +171,17 @@ const countUpXsClass =
                 </FocusIn>
 
                 <FocusIn
-                  class="rounded border border-background/20 p-5"
+                  class="min-w-0 rounded border border-background/20 p-4 sm:p-5"
                   delay={80}
                 >
-                  <div
-                    class="coding-stats__heatmap grid gap-0.75"
-                    style={`grid-template-columns: repeat(${stats.heatmapWeekCount}, minmax(0, 1fr))`}
-                  >
+                  <div class="overflow-x-auto">
+                    <div
+                      class="coding-stats__heatmap"
+                      style={`--weeks: ${stats.heatmapWeekCount}`}
+                    >
                     {stats.heatmapCells.map((cell, i) => (
                       <div
-                        class="coding-stats__heatmap-cell aspect-square w-full rounded-full"
+                        class="coding-stats__heatmap-cell aspect-square rounded-full"
                         style={`--i: ${i}; background-color: ${cell.color}`}
                         title={
                           cell.date
@@ -191,8 +192,9 @@ const countUpXsClass =
                         }
                       />
                     ))}
+                    </div>
                   </div>
-                  <div class="mt-4 flex items-center justify-between gap-3">
+                  <div class="mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                     <span class="font-mono text-xs tracking-widest text-background/50">
                       {stats.heatmapStartLabel}
                     </span>
@@ -231,10 +233,10 @@ const countUpXsClass =
                   )}
                 </FocusIn>
 
-                <div class="mt-8 grid grid-cols-2 gap-6">
+                <div class="mt-8 grid grid-cols-2 gap-4 sm:gap-6">
                   {stats.streaks.map((st, i) => (
                     <FocusIn
-                      class="border-t border-background/20 pt-5"
+                      class="min-w-0 border-t border-background/20 pt-5"
                       delay={120 + i * 100}
                     >
                       <p class="mb-2 font-mono text-xs tracking-widest text-background/50 uppercase">
@@ -279,7 +281,7 @@ const countUpXsClass =
                               </span>
                             )}
                           </p>
-                          <p class="mt-1 font-mono text-xs tracking-widest text-background/45 uppercase">
+                          <p class="mt-1 font-mono text-xs tracking-widest wrap-break-word text-background/45 uppercase">
                             {m.codingStats.repoMeta
                               .replace("{language}", repo.language ?? "—")
                               .replace("{commits}", String(repo.totalCommits))
@@ -296,10 +298,10 @@ const countUpXsClass =
               </FocusIn>
             </div>
 
-            <div class="space-y-12">
+            <div class="min-w-0 space-y-12">
               <div>
                 <FocusIn
-                  class="mb-6 flex items-center justify-between"
+                  class="mb-6 flex flex-wrap items-center justify-between gap-2"
                   delay={40}
                 >
                   <p class="font-mono text-xs tracking-widest text-background/50 uppercase">
@@ -316,8 +318,8 @@ const countUpXsClass =
                 <div class="coding-stats__scroll max-h-64 space-y-4 overflow-y-auto pr-1">
                   {stats.languages.map((lang, i) => (
                     <FocusIn delay={80 + (i % 8) * 50}>
-                      <div class="mb-2 flex items-center justify-between gap-3">
-                        <span class="font-mono text-xs text-background/90">
+                      <div class="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                        <span class="min-w-0 font-mono text-xs text-background/90">
                           {lang.name}
                         </span>
                         <span class="font-mono text-xs tracking-widest text-background/50">
@@ -350,11 +352,11 @@ const countUpXsClass =
                 <div class="coding-stats__scroll max-h-56 space-y-4 overflow-y-auto pr-1">
                   {stats.projects.map((project, i) => (
                     <FocusIn delay={120 + (i % 8) * 50}>
-                      <div class="mb-2 flex items-center justify-between gap-3">
-                        <span class="truncate font-mono text-xs text-background/90">
+                      <div class="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                        <span class="min-w-0 truncate font-mono text-xs text-background/90">
                           {project.name}
                         </span>
-                        <span class="shrink-0 font-mono text-xs tracking-widest text-background/50">
+                        <span class="font-mono text-xs tracking-widest text-background/50">
                           {project.pct}% · {project.text}
                         </span>
                       </div>
@@ -378,10 +380,10 @@ const countUpXsClass =
                     WakaTime
                   </span>
                 </div>
-                <div class="grid grid-cols-3 gap-px bg-background/20">
+                <div class="grid grid-cols-1 gap-px bg-background/20 min-[480px]:grid-cols-3">
                   {stats.activityStats.map((item, i) => (
                     <FocusIn
-                      class="bg-accent p-6 text-center"
+                      class="min-w-0 bg-accent p-4 text-center sm:p-6"
                       delay={160 + i * 80}
                     >
                       <p class={countUpXsClass}>{item.value}</p>
@@ -403,12 +405,12 @@ const countUpXsClass =
                       {m.codingStats.dailyActivity}
                     </p>
                     <div
-                      class="grid gap-px bg-background/20"
-                      style={`grid-template-columns: repeat(${Math.min(stats.dailyActivity.length, 3)}, minmax(0, 1fr))`}
+                      class="coding-stats__days grid gap-px bg-background/20"
+                      style={`--days: ${Math.min(stats.dailyActivity.length, 3)}`}
                     >
                       {stats.dailyActivity.map((day) => (
-                        <div class="bg-accent px-4 py-5 text-center">
-                          <p class="font-display text-2xl italic text-background md:text-3xl">
+                        <div class="min-w-0 bg-accent px-3 py-4 text-center sm:px-4 sm:py-5">
+                          <p class="font-display text-xl italic leading-none wrap-break-word text-background sm:text-2xl md:text-3xl">
                             {day.text}
                           </p>
                           <p class="mt-2 font-mono text-xs tracking-widest text-background/50 uppercase">
@@ -465,6 +467,38 @@ const countUpXsClass =
 </section>
 
 <style is:global>
+  .coding-stats .font-mono {
+    overflow-wrap: anywhere;
+  }
+
+  .coding-stats__heatmap {
+    display: grid;
+    gap: 3px;
+    width: max(100%, calc(var(--weeks) * 0.72rem));
+    grid-template-columns: repeat(var(--weeks), minmax(0.55rem, 1fr));
+  }
+
+  .coding-stats__heatmap-cell {
+    min-width: 0;
+  }
+
+  .coding-stats__days {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (min-width: 640px) {
+    .coding-stats__days {
+      grid-template-columns: repeat(var(--days, 3), minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .coding-stats__heatmap {
+      width: 100%;
+      grid-template-columns: repeat(var(--weeks), minmax(0, 1fr));
+    }
+  }
+
   /* Soft light scrollbar on accent panel — stable across theme resolve */
   .coding-stats .coding-stats__scroll {
     scrollbar-width: thin;

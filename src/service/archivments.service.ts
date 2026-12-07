@@ -28,7 +28,7 @@ function formatCredentialYear(createdAt?: string): string {
 function mapAchievement(
   item: AchievementsContentProps,
   index: number,
-): Credential {
+): ArchiveCredential {
   const { issuer, name } = parseAchievementTitle(item.title);
 
   return {
@@ -40,13 +40,13 @@ function mapAchievement(
   };
 }
 
-function mapAchievements(items: AchievementsContentProps[]): Credential[] {
+function mapAchievements(items: AchievementsContentProps[]): ArchiveCredential[] {
   return items.map(mapAchievement);
 }
 
 export function mapAchievementItems(
   items: AchievementsContentProps[],
-): Credential[] {
+): ArchiveCredential[] {
   return mapAchievements(items);
 }
 
@@ -58,18 +58,18 @@ export async function getCredentialsCount(): Promise<number> {
 }
 
 /** Kredensial halaman pertama — untuk section landing. */
-export async function getFeaturedCredentials(): Promise<Credential[]> {
+export async function getFeaturedCredentials(): Promise<ArchiveCredential[]> {
   const { data } = await fetchAchievementsPage({ page: 1 });
   return mapAchievements(data);
 }
 
 /** Semua kredensial / sertifikasi dari API — di-fetch saat SSR/build. */
-export async function getCredentials(): Promise<Credential[]> {
+export async function getCredentials(): Promise<ArchiveCredential[]> {
   const items = await fetchAchievementsContents();
   return mapAchievements(items);
 }
 
 /** Arsip lengkap kredensial dengan nomor urut global. */
-export async function getCredentialsArchive(): Promise<Credential[]> {
+export async function getCredentialsArchive(): Promise<ArchiveCredential[]> {
   return getCredentials();
 }

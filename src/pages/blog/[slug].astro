@@ -163,13 +163,13 @@ const shareIconClass =
 
       <section class="border-t border-border" aria-label={m.blogDetail.shareAria}>
         <div
-          class="mx-auto flex container flex-col gap-6 px-4 py-10 md:px-6 md:py-12 lg:flex-row lg:items-center lg:justify-between"
+          class="mx-auto flex container min-w-0 flex-col gap-6 px-4 py-10 md:px-6 md:py-12 lg:flex-row lg:items-center lg:justify-between"
           data-blog-share
           data-share-url={shareUrl}
           data-share-title={article.title}
           data-share-copied={m.blogDetail.shareCopied}
         >
-          <div class="max-w-xl">
+          <div class="min-w-0 max-w-xl">
             <p class="font-mono text-xs tracking-[0.24em] uppercase">
               {m.blogDetail.shareEyebrow}
             </p>
@@ -178,7 +178,7 @@ const shareIconClass =
             </p>
           </div>
 
-          <div class="flex shrink-0 flex-nowrap items-center gap-2">
+          <div class="flex min-w-0 flex-wrap items-center gap-2">
             <Button
               type="button"
               variant="outline"
@@ -186,7 +186,7 @@ const shareIconClass =
               data-cursor="focus"
               data-cursor-label={m.blogDetail.shareNative}
               hidden
-              class="h-11 rounded-none border-foreground bg-foreground px-4 font-mono text-xs tracking-[0.18em] text-background uppercase hover:border-accent hover:bg-accent hover:text-accent-foreground"
+              class="h-11 min-w-0 flex-1 rounded-none border-foreground bg-foreground px-3 font-mono text-xs tracking-[0.12em] text-background uppercase hover:border-accent hover:bg-accent hover:text-accent-foreground sm:flex-none sm:px-4 sm:tracking-[0.18em]"
             >
               {m.blogDetail.shareNative}
             </Button>
@@ -196,9 +196,9 @@ const shareIconClass =
               data-share-copy
               data-cursor="focus"
               data-cursor-label={m.blogDetail.shareCopy}
-              class="h-11 rounded-none border-foreground bg-foreground px-4 font-mono text-xs tracking-[0.18em] text-background uppercase hover:border-accent hover:bg-accent hover:text-accent-foreground"
+              class="h-11 min-w-0 flex-1 rounded-none border-foreground bg-foreground px-3 font-mono text-xs tracking-[0.12em] text-background uppercase hover:border-accent hover:bg-accent hover:text-accent-foreground sm:flex-none sm:px-4 sm:tracking-[0.18em]"
             >
-              <span data-share-copy-label>{m.blogDetail.shareCopy}</span>
+              <span data-share-copy-label class="truncate">{m.blogDetail.shareCopy}</span>
             </Button>
             <a
               href={shareWhatsAppHref}
