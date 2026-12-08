@@ -154,7 +154,63 @@ type CodingStatItem = {
   sub: string;
 };
 
-type HeatmapCell = ContributionDay;
+type HeatmapCell = ContributionDay & {
+  level: number;
+};
+
+type CodingBoardMetric = {
+  label: string;
+  value: string;
+  note: string;
+  icon: "commits" | "clock" | "activity" | "sparkles";
+};
+
+type CodingBoardLanguage = {
+  name: string;
+  percent: number;
+  percentLabel: string;
+  time: string;
+};
+
+type CodingBoardDay = {
+  label: string;
+  count: number;
+  height: number;
+};
+
+type CodingBoardRepo = {
+  name: string;
+  url: string;
+  meta: string;
+  date: string;
+};
+
+type CodingBoard = {
+  lede: string;
+  snapshot: string;
+  timezoneLabel: string;
+  metrics: CodingBoardMetric[];
+  heatmapAria: string;
+  yearBadge: string;
+  rangeLabel: string;
+  consistency: string;
+  languagesHeading: string;
+  languages: CodingBoardLanguage[];
+  languageTotalLabel: string;
+  dailyRhythm: string;
+  perDay: string;
+  rhythmAverage: string;
+  bestLabel: string;
+  rhythmBest: string;
+  rhythmAria: string;
+  days: CodingBoardDay[];
+  recentReposLabel: string;
+  viewGithub: string;
+  repos: CodingBoardRepo[];
+  footerRepos: string;
+  footerSocial: string;
+  footerAi: string;
+};
 
 type LanguageStat = {
   name: string;
@@ -250,4 +306,5 @@ type CodingStatsView = {
   commitsByRepo: RepoView[];
   goals: GoalView[];
   trophies: string[];
+  board: CodingBoard;
 };

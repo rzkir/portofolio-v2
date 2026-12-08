@@ -1,0 +1,379 @@
+---
+import FocusIn from "@/components/helper/animation.helper.astro";
+import ArrowUpRight from "@/components/svg/arrow-up-right.astro";
+import StatIcon from "@/components/svg/stat-icon.astro";
+import Progress from "@/components/ui/progress.astro";
+import { getLocale, getMessages } from "@/lib/i18n";
+
+interface Props {
+  stats: CodingStatsView | null;
+}
+
+const { stats } = Astro.props;
+const locale = getLocale(Astro);
+const m = getMessages(locale).codingStats;
+const board = stats?.board;
+
+const heatLevels = [
+  "coding-stats__heat-0",
+  "coding-stats__heat-1",
+  "coding-stats__heat-2",
+  "coding-stats__heat-3",
+  "coding-stats__heat-4",
+] as const;
+
+const metricBorders = [
+  "border-r border-b lg:border-b-0",
+  "border-b lg:border-r lg:border-b-0",
+  "border-r",
+  "",
+];
+---
+
+<section
+  id="coding-stats"
+  class="coding-stats scroll-mt-20 border-t border-border"
+  aria-labelledby="coding-stats-title"
+>
+  <div class="mx-auto container px-4 py-24 md:px-6">
+    <FocusIn class="grid gap-8 md:grid-cols-[1fr_auto] md:items-end">
+      <div>
+        <p class="flex items-center gap-3 font-mono text-xs text-muted-foreground">
+          <span class="h-px w-8 bg-foreground"></span>
+          {m.eyebrow}
+        </p>
+        <h2
+          id="coding-stats-title"
+          class="mt-5 font-display text-5xl leading-[1.05] font-normal tracking-[-0.035em] italic md:text-6xl"
+        >
+          {m.titleLead}
+          <span class="text-muted-foreground">{m.titleMuted}</span>
+        </h2>
+      </div>
+      <p class="max-w-sm text-sm leading-7 text-muted-foreground">
+        {board?.lede ?? m.lede}
+      </p>
+    </FocusIn>
+
+    {!stats || !board ? (
+      <FocusIn
+        class="mt-12 rounded-2xl border border-border bg-card/40 p-8 text-center"
+        delay={40}
+      >
+        <p class="mx-auto max-w-xl text-sm leading-7 text-muted-foreground">
+          {m.unavailableBody}
+        </p>
+        <a
+          href="https://github.com/rzkir"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="mt-6 inline-flex items-center gap-1 font-mono text-xs text-foreground"
+        >
+          {m.viewGithubLink}
+          <ArrowUpRight class="size-3" />
+        </a>
+      </FocusIn>
+    ) : (
+      <FocusIn
+        class="mt-12 overflow-hidden rounded-2xl border border-border bg-card/40"
+        delay={40}
+      >
+        <div class="flex flex-col gap-5 border-b border-border p-5 sm:flex-row sm:items-center sm:justify-between md:px-7">
+          <a
+            href={stats.profile.profileUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="group flex items-center gap-3"
+          >
+            <img
+              src={stats.profile.avatarUrl}
+              alt={stats.profile.name}
+              width={44}
+              height={44}
+              class="size-11 rounded-full object-cover ring-1 ring-border"
+              loading="lazy"
+              decoding="async"
+            />
+            <span>
+              <span class="block text-sm">{stats.profile.name}</span>
+              <span class="mt-0.5 flex items-center gap-1 font-mono text-xs text-muted-foreground group-hover:text-foreground">
+                @{stats.profile.username}
+                <ArrowUpRight class="size-3" />
+              </span>
+            </span>
+          </a>
+          <div class="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[11px] text-muted-foreground">
+            <span class="flex items-center gap-2">
+              <span class="size-1.5 animate-pulse rounded-full bg-accent"></span>
+              {board.snapshot}
+            </span>
+            <span>{board.timezoneLabel}</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 border-b border-border lg:grid-cols-4">
+          {board.metrics.map((metric, index) => (
+            <div
+              class:list={["border-border p-5 md:p-7", metricBorders[index]]}
+            >
+              <div class="flex items-center justify-between gap-3">
+                <p class="font-mono text-[11px] tracking-wider text-muted-foreground uppercase">
+                  {metric.label}
+                </p>
+                <StatIcon
+                  name={metric.icon}
+                  class="size-4 text-muted-foreground"
+                />
+              </div>
+              <p class="mt-6 text-3xl font-light tracking-tight tabular-nums md:text-4xl">
+                {metric.value}
+              </p>
+              <p class="mt-2 text-xs text-muted-foreground">{metric.note}</p>
+            </div>
+          ))}
+        </div>
+
+        <div class="grid lg:grid-cols-12">
+          <div class="border-b border-border p-5 md:p-7 lg:col-span-8 lg:border-r lg:border-b-0 flex flex-col justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p class="font-mono text-[11px] tracking-wider text-muted-foreground uppercase">
+                  {m.contributionWeeks.replace(
+                    "{count}",
+                    String(stats.heatmapWeekCount),
+                  )}
+                </p>
+                <p class="mt-2 text-sm">{board.consistency}</p>
+              </div>
+              <span class="font-mono text-xs text-muted-foreground">
+                {board.yearBadge}
+              </span>
+            </div>
+
+            <div class="mt-8 overflow-x-auto pb-3">
+              <div
+                role="img"
+                aria-label={board.heatmapAria}
+                class="grid min-w-171.5 grid-flow-col grid-rows-7 gap-0.75"
+              >
+                {stats.heatmapCells.map((cell, index) => (
+                  <span
+                    class:list={[
+                      "size-2.5 rounded-[2px]",
+                      heatLevels[cell.level] ?? heatLevels[0],
+                      cell.level > 0 && "coding-stats__lamp",
+                    ]}
+                    style={
+                      cell.level > 0
+                        ? `--lamp: ${(index * 7 + cell.level) % 18}`
+                        : undefined
+                    }
+                    title={
+                      cell.date
+                        ? m.heatmapContribution
+                            .replace("{date}", cell.date)
+                            .replace("{count}", String(cell.count))
+                        : undefined
+                    }
+                  />
+                ))}
+              </div>
+            </div>
+
+            <div class="mt-3 flex items-center justify-between font-mono text-[10px] text-muted-foreground">
+              <span>{board.rangeLabel}</span>
+              <span class="flex items-center gap-2">
+                {m.heatmapLess}
+                {heatLevels.map((level) => (
+                  <span class:list={["size-2.5 rounded-[2px]", level]} />
+                ))}
+                {m.heatmapMore}
+              </span>
+            </div>
+          </div>
+
+          <div class="p-5 md:p-7 lg:col-span-4">
+            <div class="flex items-center justify-between">
+              <p class="font-mono text-[11px] tracking-wider text-muted-foreground uppercase">
+                {board.languagesHeading}
+              </p>
+              <span class="font-mono text-xs text-muted-foreground">
+                {board.languageTotalLabel}
+              </span>
+            </div>
+            <div class="mt-7 space-y-5">
+              {board.languages.map((language) => (
+                <div>
+                  <div class="flex items-baseline justify-between gap-4 text-sm">
+                    <span>
+                      {language.name}
+                      <span class="ml-1 font-mono text-xs text-muted-foreground">
+                        {language.percentLabel}%
+                      </span>
+                    </span>
+                    <span class="font-mono text-[11px] text-muted-foreground">
+                      {language.time}
+                    </span>
+                  </div>
+                  <Progress
+                    class="mt-2"
+                    value={language.percent}
+                    aria-label={`${language.name} ${language.percentLabel}%`}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div class="grid border-t border-border lg:grid-cols-12">
+          <div class="border-b border-border p-5 md:p-7 lg:col-span-5 lg:border-r lg:border-b-0">
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <p class="font-mono text-[11px] tracking-wider text-muted-foreground uppercase">
+                  {board.dailyRhythm} · GitHub
+                </p>
+                <p class="mt-2 text-sm">
+                  {m.rhythmLead}{" "}
+                  <span class="text-accent">{board.rhythmAverage}</span>{" "}
+                  {board.perDay}
+                </p>
+              </div>
+              <span class="text-right font-mono text-[11px] text-muted-foreground">
+                {board.bestLabel}
+                <br />
+                <span class="text-foreground">{board.rhythmBest}</span>
+              </span>
+            </div>
+            <div
+              class="mt-8 flex h-72 items-end gap-2.5 sm:gap-3"
+              role="img"
+              aria-label={board.rhythmAria}
+            >
+              {board.days.map((day, index) => (
+                <div class="flex h-full min-w-0 flex-1 flex-col justify-end text-center">
+                  <div class="relative min-h-0 w-full flex-1">
+                    <div
+                      class="absolute inset-x-0 bottom-0 mx-auto w-full max-w-8"
+                      style={`height: ${day.height}%; max-height: calc(100% - 0.9rem)`}
+                    >
+                      <span class="absolute inset-x-0 bottom-full mb-1.5 font-mono text-[9px] text-muted-foreground">
+                        {day.count}
+                      </span>
+                      <div
+                        class="coding-stats__column h-full rounded-t-sm bg-foreground"
+                        style={`--i: ${index}`}
+                      />
+                    </div>
+                  </div>
+                  <span class="mt-2 shrink-0 font-mono text-[10px] text-muted-foreground">
+                    {day.label}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div class="p-5 md:p-7 lg:col-span-7">
+            <div class="flex items-center justify-between gap-4">
+              <p class="font-mono text-[11px] tracking-wider text-muted-foreground uppercase">
+                {board.recentReposLabel}
+              </p>
+              <a
+                href={`https://github.com/${stats.profile.username}?tab=repositories`}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+              >
+                {board.viewGithub}
+                <ArrowUpRight class="size-3" />
+              </a>
+            </div>
+            <ul class="mt-4">
+              {board.repos.map((repo) => (
+                <li class="border-t border-border first:border-0">
+                  <a
+                    href={repo.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="group grid grid-cols-[1fr_auto] items-center gap-4 py-3.5"
+                  >
+                    <div class="flex min-w-0 items-center gap-3">
+                      <StatIcon
+                        name="folder"
+                        class="size-4 flex-none text-muted-foreground"
+                      />
+                      <div class="min-w-0">
+                        <p class="truncate text-sm group-hover:text-accent">
+                          {repo.name}
+                        </p>
+                        <p class="mt-1 font-mono text-[10px] text-muted-foreground">
+                          {repo.meta}
+                        </p>
+                      </div>
+                    </div>
+                    <span class="font-mono text-[10px] text-muted-foreground">
+                      {repo.date}
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-4 border-t border-border px-5 py-4 font-mono text-[11px] text-muted-foreground md:px-7">
+          <span class="flex items-center gap-2">
+            <StatIcon name="github" class="size-4" />
+            {board.footerRepos}
+          </span>
+          <span>{board.footerSocial}</span>
+          <span>{board.footerAi}</span>
+        </div>
+      </FocusIn>
+    )}
+  </div>
+</section>
+
+<script>
+  function bindCodingStats(root: HTMLElement) {
+    if (root.dataset.bound === "true") return;
+    root.dataset.bound = "true";
+
+    const start = () => root.classList.add("is-inview");
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      start();
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        start();
+        observer.disconnect();
+      },
+      { threshold: 0, rootMargin: "0px 0px -20% 0px" },
+    );
+
+    observer.observe(root);
+
+    document.addEventListener(
+      "astro:before-preparation",
+      () => {
+        observer.disconnect();
+        root.dataset.bound = "false";
+      },
+      { once: true },
+    );
+  }
+
+  function initCodingStats() {
+    document
+      .querySelectorAll<HTMLElement>("#coding-stats")
+      .forEach(bindCodingStats);
+  }
+
+  initCodingStats();
+  document.addEventListener("astro:page-load", initCodingStats);
+</script>

@@ -488,6 +488,77 @@ html.splash-pending .animate-focus {
   }
 }
 
+.coding-stats__heat-0 {
+  background-color: color-mix(in oklch, var(--foreground) 16%, transparent);
+}
+
+.coding-stats__heat-1 {
+  background-color: color-mix(in oklch, var(--foreground) 40%, transparent);
+}
+
+.coding-stats__heat-2 {
+  background-color: color-mix(in oklch, var(--foreground) 62%, transparent);
+}
+
+.coding-stats__heat-3 {
+  background-color: color-mix(in oklch, var(--foreground) 82%, transparent);
+}
+
+.coding-stats__heat-4 {
+  background-color: var(--foreground);
+}
+
+.coding-stats.is-inview .coding-stats__lamp {
+  animation: coding-stats-lamp 2.4s ease-in-out infinite;
+  animation-delay: calc(var(--lamp) * -140ms);
+}
+
+@keyframes coding-stats-lamp {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.86);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coding-stats__lamp {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.coding-stats__column {
+  transform-origin: bottom center;
+  transform: scaleY(0);
+}
+
+.coding-stats.is-inview .coding-stats__column {
+  animation: coding-stats-column 0.85s var(--ease-cinematic) both;
+  animation-delay: calc(var(--i) * 70ms);
+}
+
+@keyframes coding-stats-column {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coding-stats__column {
+    animation: none;
+    transform: none;
+  }
+}
+
 /* ── Work detail prose ── */
 .prose-editorial.prose-editorial--work {
   width: 100%;
