@@ -1,8 +1,9 @@
-import {
-  getProviderLabel,
-  MESSAGE_PROVIDERS,
-} from "@/lib/guest-note-providers";
+import { renderGuestNoteCard } from "@/lib/guest-note-card";
+
+import { MESSAGE_PROVIDERS } from "@/lib/guest-note-providers";
+
 import { toast } from "@/lib/notifications";
+
 import {
   clearOwnedNoteId,
   createNotedMessageClient,
@@ -23,25 +24,15 @@ let notes: GuestNote[] = [];
 let pageLoadBound = false;
 let refreshInFlight: Promise<void> | null = null;
 let labels: GuestNotesLabels = {
-  notesCount: "{count} catatan",
-  archiveNo: "N° {count}",
+  notesCount: "{count} catatan · terbuka untuk semua",
+  archiveNo: "N° {count} · TERBARU DAHULU",
+  via: "via {provider}",
   edit: "Edit",
   delete: "Hapus",
   submit: "Kirim catatan",
   submitLoading: "Mengirim…",
   editDialogSubmit: "Simpan perubahan",
   editDialogSubmitLoading: "Menyimpan…",
-};
-
-type GuestNotesLabels = {
-  notesCount: string;
-  archiveNo: string;
-  edit: string;
-  delete: string;
-  submit: string;
-  submitLoading: string;
-  editDialogSubmit: string;
-  editDialogSubmitLoading: string;
 };
 
 function openDialog(id: string) {
@@ -84,14 +75,6 @@ async function refreshGuestNotes() {
   }
 }
 
-function formatDateFull(iso: string) {
-  return new Date(iso).toLocaleDateString("id-ID", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-}
-
 function pad2(value: number) {
   return String(value).padStart(2, "0");
 }
@@ -120,32 +103,6 @@ function updateCounts() {
   }
 }
 
-function renderNoteActions(note: GuestNote) {
-  const ownedId = getOwnedNoteId();
-  if (!ownedId || ownedId !== note.id) return "";
-
-  return `
-    <div class="mt-4 flex flex-wrap gap-4">
-      <button
-        type="button"
-        data-note-action="edit"
-        data-note-id="${escapeHtml(note.id)}"
-        class="font-mono text-[10px] tracking-[0.2em] text-muted-foreground uppercase transition-colors hover:text-foreground"
-      >
-        ${escapeHtml(labels.edit)}
-      </button>
-      <button
-        type="button"
-        data-note-action="delete"
-        data-note-id="${escapeHtml(note.id)}"
-        class="font-mono text-[10px] tracking-[0.2em] text-muted-foreground uppercase transition-colors hover:text-destructive"
-      >
-        ${escapeHtml(labels.delete)}
-      </button>
-    </div>
-  `;
-}
-
 function renderNotes() {
   const list = document.getElementById("guest-notes-list");
   const empty = document.getElementById("guest-notes-empty");
@@ -162,43 +119,18 @@ function renderNotes() {
 
   empty.classList.add("hidden");
   list.classList.remove("hidden");
+  const ownedId = getOwnedNoteId();
   list.innerHTML = notes
-    .map(
-      (note, index) => `
-        <li class="grid grid-cols-12 gap-6 py-10 transition-colors hover:bg-background/60" data-note-id="${escapeHtml(note.id)}">
-          <div class="col-span-12 md:col-span-1">
-            <span class="font-mono text-[11px] tracking-[0.24em] text-muted-foreground uppercase">
-              ${pad2(index + 1)}
-            </span>
-          </div>
-          <blockquote class="col-span-12 md:col-span-8">
-            <p class="font-display text-2xl leading-snug text-foreground md:text-[1.75rem]">
-              <span class="mr-1 text-accent">“</span>${escapeHtml(note.message)}<span class="ml-1 text-accent">”</span>
-            </p>
-            <footer class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] tracking-[0.18em] text-muted-foreground uppercase">
-              <span class="text-foreground/80">— ${escapeHtml(note.name)}</span>
-              <span aria-hidden="true">·</span>
-              <span>${escapeHtml(getProviderLabel(note.provider))}</span>
-            </footer>
-            ${renderNoteActions(note)}
-          </blockquote>
-          <div class="col-span-12 md:col-span-3 md:text-right">
-            <time class="font-mono text-[11px] tracking-[0.18em] text-muted-foreground uppercase">
-              ${formatDateFull(note.createdAt)}
-            </time>
-          </div>
-        </li>
-      `,
+    .map((note, index) =>
+      renderGuestNoteCard(
+        note,
+        index,
+        notes.length,
+        labels,
+        Boolean(ownedId && ownedId === note.id),
+      ),
     )
     .join("");
-}
-
-function escapeHtml(value: string) {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
 }
 
 function readBootstrap(): { notes: GuestNote[]; labels: GuestNotesLabels } {

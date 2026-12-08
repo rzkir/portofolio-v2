@@ -2,45 +2,44 @@
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/layouts/Header.astro";
 import Footer from "@/layouts/Footer.astro";
-import Input from "@/components/ui/input.astro";
-import Select from "@/components/ui/select.astro";
-import Textarea from "@/components/ui/textarea.astro";
+import FocusIn from "@/components/helper/animation.helper.astro";
 import Button from "@/components/ui/button.astro";
-import Spiner from "@/components/ui/spiner.astro";
+import ArrowUpRight from "@/components/svg/arrow-up-right.astro";
 import DialogNoted from "@/components/dialog/dialog.noted.astro";
-import {
-  GUEST_NOTE_PROVIDERS,
-  getProviderLabel,
-} from "@/lib/guest-note-providers";
+import { GUEST_NOTE_PROVIDERS } from "@/lib/guest-note-providers";
+import { renderGuestNoteCard } from "@/lib/guest-note-card";
 import { getLocale, getMessages } from "@/lib/i18n";
-import {
-  getGuestNotes,
-  formatGuestNoteDateFull,
-} from "@/service/noted.service";
+import { getGuestNotes } from "@/service/noted.service";
 
 const locale = getLocale(Astro);
 const m = getMessages(locale);
+const p = m.guestNotesPage;
 
 const notes = await getGuestNotes();
 const noteCount = String(notes.length).padStart(2, "0");
-const archiveCount = String(notes.length).padStart(3, "0");
-
-const fieldClass =
-  "font-display text-xl text-foreground placeholder:text-muted-foreground/50";
+const cardLabels = {
+  edit: p.edit,
+  delete: p.delete,
+  via: p.via,
+};
 
 const bootstrap = {
   notes,
   labels: {
-    notesCount: m.guestNotesPage.notesCount,
-    archiveNo: m.guestNotesPage.archiveNo,
-    edit: m.guestNotesPage.edit,
-    delete: m.guestNotesPage.delete,
-    submit: m.guestNotesPage.submit,
-    submitLoading: m.guestNotesPage.submitLoading,
-    editDialogSubmit: m.guestNotesPage.editDialogSubmit,
-    editDialogSubmitLoading: m.guestNotesPage.editDialogSubmitLoading,
+    notesCount: p.notesCount,
+    archiveNo: p.archiveNo,
+    via: p.via,
+    edit: p.edit,
+    delete: p.delete,
+    submit: p.submit,
+    submitLoading: p.submitLoading,
+    editDialogSubmit: p.editDialogSubmit,
+    editDialogSubmitLoading: p.editDialogSubmitLoading,
   },
 };
+
+const fieldClass =
+  "mt-3 h-12 w-full border-b border-border bg-transparent text-lg outline-none transition-colors placeholder:text-muted-foreground/60 focus:border-accent";
 ---
 
 <Layout
@@ -49,183 +48,213 @@ const bootstrap = {
 >
   <Header />
 
-  <main class="min-h-screen bg-background pt-28 text-foreground">
-    <section class="mx-auto container px-4 md:px-6">
-      <div
-        class="flex flex-col gap-8 md:flex-row md:items-end md:justify-between"
-      >
-        <div>
-          <p class="font-mono text-xs tracking-[0.24em] uppercase">
-            {m.guestNotesPage.eyebrow} / <span id="guest-notes-hero-index"
-              >{noteCount}</span
-            >
+  <main class="min-h-screen bg-background text-foreground">
+    <section class="mx-auto w-full container px-6 pt-36 pb-14 md:pb-20">
+      <div class="grid items-end gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
+        <FocusIn>
+          <p class="font-mono text-xs tracking-[0.18em] text-muted-foreground uppercase">
+            {p.eyebrow} / <span id="guest-notes-hero-index">{noteCount}</span>
           </p>
-          <h1
-            class="mt-6 font-display text-5xl leading-[1.05] tracking-tight md:text-7xl"
-          >
-            {m.guestNotesPage.titleLine1}
-            <br />
-            {m.guestNotesPage.titleLine2}
+          <h1 class="mt-5 text-5xl leading-[0.95] font-normal tracking-[-0.04em] md:text-7xl">
+            {p.titleLine1}<br />
+            <span class="text-muted-foreground">{p.titleLine2}</span>
           </h1>
-        </div>
-        <div
-          id="guest-notes-count"
-          class="font-mono text-xs tracking-[0.18em] uppercase"
-        >
-          {m.guestNotesPage.notesCount.replace("{count}", String(notes.length))}
-        </div>
+        </FocusIn>
+        <FocusIn class="lg:pb-2" delay={120}>
+          <p class="max-w-sm text-sm leading-7 text-muted-foreground">
+            {p.heroDescription}
+          </p>
+          <p
+            id="guest-notes-count"
+            class="mt-6 font-mono text-xs tracking-[0.12em] text-muted-foreground uppercase"
+          >
+            {p.notesCount.replace("{count}", String(notes.length))}
+          </p>
+        </FocusIn>
       </div>
     </section>
 
-    <section class="border-t border-border">
-      <div
-        class="mx-auto grid container grid-cols-1 gap-12 px-4 py-16 md:grid-cols-12 md:px-6"
-      >
-        <div class="md:col-span-4">
-          <p class="font-mono text-xs tracking-[0.24em] uppercase">
-            {m.guestNotesPage.formEyebrow}
-          </p>
-          <p
-            class="mt-4 max-w-sm font-display text-2xl leading-snug text-foreground/80 italic"
+    <section aria-labelledby="leave-note-title" class="border-y border-border">
+      <div class="mx-auto grid w-full container gap-12 px-6 py-12 md:py-20 lg:grid-cols-[0.75fr_1.25fr] lg:gap-20">
+        <div class="lg:sticky lg:top-36 lg:self-start">
+        <FocusIn delay={80}>
+          <p class="font-mono text-xs text-muted-foreground">{p.formEyebrow}</p>
+          <h2
+            id="leave-note-title"
+            class="mt-5 scroll-mt-36 text-4xl leading-tight font-normal md:text-5xl"
           >
-            {m.guestNotesPage.formIntro}
+            {p.formTitleLine1}<br />
+            <span class="text-accent">{p.formTitleAccent}</span>
+          </h2>
+          <p class="mt-6 max-w-sm text-sm leading-7 text-muted-foreground">
+            {p.formBody}
           </p>
+          <a
+            href="#arsip-catatan"
+            class="mt-8 inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+          >
+            {p.readArchive}
+            <svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14"></path>
+              <path d="m19 12-7 7-7-7"></path>
+            </svg>
+          </a>
+        </FocusIn>
         </div>
 
-        <form id="guest-notes-form" class="space-y-8 md:col-span-8">
-          <div class="grid grid-cols-1 gap-8 md:grid-cols-2">
-            <Input
-              id="guest-name"
-              name="name"
-              label={m.guestNotesPage.nameLabel}
-              maxlength={60}
-              required
-              placeholder={m.guestNotesPage.namePlaceholder}
-              inputClass={fieldClass}
-            />
-            <Select
-              id="guest-provider"
-              name="provider"
-              label={m.guestNotesPage.fromLabel}
-              options={[...GUEST_NOTE_PROVIDERS]}
-              required
-              selectClass={`cursor-pointer ${fieldClass}`}
-            />
+        <FocusIn delay={160}>
+        <form
+          id="guest-notes-form"
+          class="rounded-2xl border border-border bg-card/40 p-6 md:p-9"
+          novalidate
+        >
+          <div class="grid gap-7 sm:grid-cols-2">
+            <label class="block" for="guest-name">
+              <span class="font-mono text-[11px] tracking-wider text-muted-foreground uppercase">
+                {p.fieldName}
+              </span>
+              <input
+                id="guest-name"
+                name="name"
+                autocomplete="name"
+                maxlength="60"
+                required
+                placeholder={p.namePlaceholder}
+                class={fieldClass}
+              />
+            </label>
+            <label class="relative block" for="guest-provider">
+              <span class="font-mono text-[11px] tracking-wider text-muted-foreground uppercase">
+                {p.fieldFrom}
+              </span>
+              <select
+                id="guest-provider"
+                name="provider"
+                required
+                class={`${fieldClass} cursor-pointer appearance-none pr-8`}
+              >
+                {
+                  GUEST_NOTE_PROVIDERS.map((option) => (
+                    <option
+                      value={option.value}
+                      class="bg-background text-foreground"
+                    >
+                      {option.label}
+                    </option>
+                  ))
+                }
+              </select>
+              <svg class="pointer-events-none absolute right-0 bottom-4 size-4 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m6 9 6 6 6-6"></path>
+              </svg>
+            </label>
           </div>
 
-          <Textarea
-            id="guest-message"
-            name="message"
-            label={m.guestNotesPage.messageLabel}
-            maxlength={280}
-            required
-            rows={4}
-            placeholder={m.guestNotesPage.messagePlaceholder}
-            textareaClass={`resize-none leading-snug ${fieldClass}`}
-          >
-            <span
-              slot="label-extra"
-              id="guest-message-count"
-              class="font-mono text-xs"
-            >
-              0/280
+          <label class="mt-9 block" for="guest-message">
+            <span class="flex items-center justify-between gap-4 font-mono text-[11px] tracking-wider text-muted-foreground uppercase">
+              <span>{p.fieldMessage}</span>
+              <span id="guest-message-count" class="tabular-nums">0/280</span>
             </span>
-          </Textarea>
+            <textarea
+              id="guest-message"
+              name="message"
+              maxlength="280"
+              required
+              rows="5"
+              placeholder={p.messagePlaceholder}
+              class="mt-4 w-full resize-none border-b border-border bg-transparent pb-5 text-xl leading-relaxed outline-none transition-colors placeholder:text-muted-foreground/60 focus:border-accent"
+            ></textarea>
+          </label>
+
+          <div class="mt-7 flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <p class="max-w-xs text-xs leading-5 text-muted-foreground">
+              {p.privacyNote}
+            </p>
+            <Button type="submit" class="gap-2 rounded-full px-6 whitespace-nowrap">
+              <span data-guest-notes-submit-idle class="inline-flex" aria-hidden="true">
+                <svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"></path>
+                  <path d="m21.854 2.147-10.94 10.939"></path>
+                </svg>
+              </span>
+              <span data-guest-notes-submit-spinner class="hidden" aria-hidden="true">
+                <svg class="size-4 animate-spin" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 12a9 9 0 1 1-6.219-8.56"></path>
+                </svg>
+              </span>
+              <span data-guest-notes-submit-label>{p.submit}</span>
+            </Button>
+          </div>
 
           <p
             id="guest-notes-error"
-            class="hidden font-mono text-xs text-destructive"
+            class="hidden border-t border-border pt-4 text-sm text-destructive"
+            role="status"
           >
           </p>
-
-          <div class="flex justify-end">
-            <Button
-              type="submit"
-              variant="ghost"
-              class="group gap-3 rounded-none px-0 py-0 font-mono text-xs tracking-[0.24em] text-foreground uppercase hover:bg-transparent hover:text-accent cursor-pointer"
-            >
-              <span data-guest-notes-submit-label>
-                {m.guestNotesPage.submit}
-              </span>
-              <span
-                data-guest-notes-submit-idle
-                class="transition-transform group-hover:translate-x-1"
-                aria-hidden="true"
-              >
-                →
-              </span>
-              <span data-guest-notes-submit-spinner class="hidden" aria-hidden="true">
-                <Spiner size="sm" label={m.guestNotesPage.submitLoading} />
-              </span>
-            </Button>
-          </div>
         </form>
+        </FocusIn>
       </div>
     </section>
 
-    <section class="border-t border-border bg-surface/40">
-      <div class="mx-auto container px-4 py-20 md:px-6">
-        <div class="mb-12 flex items-baseline justify-between">
-          <h2 class="font-display text-3xl tracking-tight md:text-4xl">
-            {m.guestNotesPage.archiveTitle}
+    <section
+      id="arsip-catatan"
+      aria-labelledby="archive-title"
+      class="mx-auto w-full container scroll-mt-28 px-6 py-16 md:py-24"
+    >
+      <FocusIn class="mb-10 flex flex-wrap items-end justify-between gap-5">
+        <div>
+          <p class="font-mono text-xs text-muted-foreground">{p.archiveEyebrow}</p>
+          <h2 id="archive-title" class="mt-4 text-4xl md:text-5xl">
+            {p.archiveTitle}<span class="text-accent">.</span>
           </h2>
-          <span
-            id="guest-notes-archive-count"
-            class="font-mono text-xs tracking-[0.24em] uppercase"
-          >
-            {m.guestNotesPage.archiveNo.replace("{count}", archiveCount)}
-          </span>
         </div>
-
         <p
-          id="guest-notes-empty"
-          class:list={[
-            "py-16 text-center font-display text-2xl italic",
-            notes.length > 0 && "hidden",
-          ]}
+          id="guest-notes-archive-count"
+          class="font-mono text-xs text-muted-foreground"
         >
-          {m.guestNotesPage.empty}
+          {p.archiveNo.replace("{count}", String(notes.length).padStart(3, "0"))}
         </p>
+      </FocusIn>
 
-        <ol
-          id="guest-notes-list"
-          class:list={[
-            "divide-y divide-border",
-            notes.length === 0 && "hidden",
-          ]}
+      <FocusIn delay={100}>
+      <p
+        id="guest-notes-empty"
+        class:list={[
+          "py-16 text-center text-lg text-muted-foreground italic",
+          notes.length > 0 && "hidden",
+        ]}
+      >
+        {p.empty}
+      </p>
+
+      <div
+        id="guest-notes-list"
+        class:list={[
+          "grid gap-5 md:grid-cols-2",
+          notes.length === 0 && "hidden",
+        ]}
+        set:html={notes
+          .map((note, index) =>
+            renderGuestNoteCard(note, index, notes.length, cardLabels, false),
+          )
+          .join("")}
+      />
+      </FocusIn>
+
+      <FocusIn
+        class="mt-12 flex flex-col items-center justify-between gap-5 border-t border-border pt-8 text-center sm:flex-row sm:text-left"
+        delay={160}
+      >
+        <p class="text-sm text-muted-foreground">{p.nextSlot}</p>
+        <a
+          href="#leave-note-title"
+          class="inline-flex items-center justify-center gap-2 rounded-full border border-border bg-background px-5 py-2 text-sm font-medium text-foreground transition-colors hover:border-accent/40 hover:text-accent"
         >
-          {
-            notes.map((note, index) => (
-              <li class="grid grid-cols-12 gap-6 py-10 transition-colors hover:bg-background/60">
-                <div class="col-span-12 md:col-span-1">
-                  <span class="font-mono text-xs tracking-[0.24em] uppercase">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                </div>
-
-                <blockquote class="col-span-12 md:col-span-8">
-                  <p class="font-display text-2xl leading-snug text-foreground md:text-[1.75rem]">
-                    <span class="mr-1 text-accent">“</span>
-                    {note.message}
-                    <span class="ml-1 text-accent">”</span>
-                  </p>
-                  <footer class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs tracking-[0.18em] uppercase">
-                    <span class="text-foreground/80">— {note.name}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{getProviderLabel(note.provider)}</span>
-                  </footer>
-                </blockquote>
-
-                <div class="col-span-12 md:col-span-3 md:text-right">
-                  <time class="font-mono text-xs tracking-[0.18em] uppercase">
-                    {formatGuestNoteDateFull(note.createdAt)}
-                  </time>
-                </div>
-              </li>
-            ))
-          }
-        </ol>
-      </div>
+          {p.writeNote}
+          <ArrowUpRight class="size-4" size={16} />
+        </a>
+      </FocusIn>
     </section>
   </main>
 

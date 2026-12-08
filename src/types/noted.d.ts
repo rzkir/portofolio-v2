@@ -16,6 +16,18 @@ interface NotedIpAddress {
   longitude?: number;
 }
 
+type GuestNotesLabels = {
+  notesCount: string;
+  archiveNo: string;
+  via: string;
+  edit: string;
+  delete: string;
+  submit: string;
+  submitLoading: string;
+  editDialogSubmit: string;
+  editDialogSubmitLoading: string;
+};
+
 /**
  * Client signals for BE device_name resolution.
  * `device_name` is always computed server-side — never trust client value.
