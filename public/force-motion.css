@@ -140,6 +140,30 @@
     transform: unset !important;
   }
 
+  .marquee-runner {
+    animation: force-portfolio-marquee var(--marquee-duration, 38s) linear infinite !important;
+  }
+
+  .hero-wall-track {
+    animation-name: hero-wall-up !important;
+    animation-duration: var(--wall-duration, 90s) !important;
+    animation-timing-function: linear !important;
+    animation-iteration-count: infinite !important;
+    animation-play-state: paused !important;
+  }
+
+  .hero-wall.is-ready .hero-wall-track {
+    animation-play-state: running !important;
+  }
+
+  .hero-wall-track.is-down {
+    animation-name: hero-wall-down !important;
+  }
+
+  .hero-wall-col:hover .hero-wall-track {
+    animation-play-state: paused !important;
+  }
+
   .count-up {
     transition: color 0.2s ease !important;
   }

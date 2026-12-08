@@ -51,58 +51,78 @@ const fieldClass =
   <main class="min-h-screen bg-background text-foreground">
     <section class="mx-auto w-full container px-6 pt-36 pb-14 md:pb-20">
       <div class="grid items-end gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
-        <FocusIn>
-          <p class="font-mono text-xs tracking-[0.18em] text-muted-foreground uppercase">
+        <div>
+          <FocusIn
+            as="p"
+            class="font-mono text-xs tracking-[0.18em] text-muted-foreground uppercase"
+          >
             {p.eyebrow} / <span id="guest-notes-hero-index">{noteCount}</span>
-          </p>
-          <h1 class="mt-5 text-5xl leading-[0.95] font-normal tracking-[-0.04em] md:text-7xl">
+          </FocusIn>
+          <FocusIn
+            as="h1"
+            class="mt-5 text-5xl leading-[0.95] font-normal tracking-[-0.04em] md:text-7xl"
+            delay={80}
+          >
             {p.titleLine1}<br />
             <span class="text-muted-foreground">{p.titleLine2}</span>
-          </h1>
-        </FocusIn>
-        <FocusIn class="lg:pb-2" delay={120}>
-          <p class="max-w-sm text-sm leading-7 text-muted-foreground">
+          </FocusIn>
+        </div>
+        <div class="lg:pb-2">
+          <FocusIn
+            as="p"
+            class="max-w-sm text-sm leading-7 text-muted-foreground"
+            delay={140}
+          >
             {p.heroDescription}
-          </p>
-          <p
+          </FocusIn>
+          <FocusIn
+            as="p"
             id="guest-notes-count"
             class="mt-6 font-mono text-xs tracking-[0.12em] text-muted-foreground uppercase"
+            delay={200}
           >
             {p.notesCount.replace("{count}", String(notes.length))}
-          </p>
-        </FocusIn>
+          </FocusIn>
+        </div>
       </div>
     </section>
 
     <section aria-labelledby="leave-note-title" class="border-y border-border">
       <div class="mx-auto grid w-full container gap-12 px-6 py-12 md:py-20 lg:grid-cols-[0.75fr_1.25fr] lg:gap-20">
         <div class="lg:sticky lg:top-36 lg:self-start">
-        <FocusIn delay={80}>
-          <p class="font-mono text-xs text-muted-foreground">{p.formEyebrow}</p>
-          <h2
+          <FocusIn as="p" class="font-mono text-xs text-muted-foreground">
+            {p.formEyebrow}
+          </FocusIn>
+          <FocusIn
+            as="h2"
             id="leave-note-title"
             class="mt-5 scroll-mt-36 text-4xl leading-tight font-normal md:text-5xl"
+            delay={80}
           >
             {p.formTitleLine1}<br />
             <span class="text-accent">{p.formTitleAccent}</span>
-          </h2>
-          <p class="mt-6 max-w-sm text-sm leading-7 text-muted-foreground">
+          </FocusIn>
+          <FocusIn
+            as="p"
+            class="mt-6 max-w-sm text-sm leading-7 text-muted-foreground"
+            delay={140}
+          >
             {p.formBody}
-          </p>
-          <a
+          </FocusIn>
+          <FocusIn
+            as="a"
             href="#arsip-catatan"
             class="mt-8 inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+            delay={200}
           >
             {p.readArchive}
             <svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M12 5v14"></path>
               <path d="m19 12-7 7-7-7"></path>
             </svg>
-          </a>
-        </FocusIn>
+          </FocusIn>
         </div>
 
-        <FocusIn delay={160}>
         <form
           id="guest-notes-form"
           class="rounded-2xl border border-border bg-card/40 p-6 md:p-9"
@@ -193,7 +213,6 @@ const fieldClass =
           >
           </p>
         </form>
-        </FocusIn>
       </div>
     </section>
 
@@ -202,23 +221,32 @@ const fieldClass =
       aria-labelledby="archive-title"
       class="mx-auto w-full container scroll-mt-28 px-6 py-16 md:py-24"
     >
-      <FocusIn class="mb-10 flex flex-wrap items-end justify-between gap-5">
+      <div class="mb-10 flex flex-wrap items-end justify-between gap-5">
         <div>
-          <p class="font-mono text-xs text-muted-foreground">{p.archiveEyebrow}</p>
-          <h2 id="archive-title" class="mt-4 text-4xl md:text-5xl">
+          <FocusIn as="p" class="font-mono text-xs text-muted-foreground">
+            {p.archiveEyebrow}
+          </FocusIn>
+          <FocusIn
+            as="h2"
+            id="archive-title"
+            class="mt-4 text-4xl md:text-5xl"
+            delay={80}
+          >
             {p.archiveTitle}<span class="text-accent">.</span>
-          </h2>
+          </FocusIn>
         </div>
-        <p
+        <FocusIn
+          as="p"
           id="guest-notes-archive-count"
           class="font-mono text-xs text-muted-foreground"
+          delay={140}
         >
           {p.archiveNo.replace("{count}", String(notes.length).padStart(3, "0"))}
-        </p>
-      </FocusIn>
+        </FocusIn>
+      </div>
 
-      <FocusIn delay={100}>
-      <p
+      <FocusIn
+        as="p"
         id="guest-notes-empty"
         class:list={[
           "py-16 text-center text-lg text-muted-foreground italic",
@@ -226,7 +254,7 @@ const fieldClass =
         ]}
       >
         {p.empty}
-      </p>
+      </FocusIn>
 
       <div
         id="guest-notes-list"
@@ -240,21 +268,21 @@ const fieldClass =
           )
           .join("")}
       />
-      </FocusIn>
 
-      <FocusIn
-        class="mt-12 flex flex-col items-center justify-between gap-5 border-t border-border pt-8 text-center sm:flex-row sm:text-left"
-        delay={160}
-      >
-        <p class="text-sm text-muted-foreground">{p.nextSlot}</p>
-        <a
+      <div class="mt-12 flex flex-col items-center justify-between gap-5 border-t border-border pt-8 text-center sm:flex-row sm:text-left">
+        <FocusIn as="p" class="text-sm text-muted-foreground">
+          {p.nextSlot}
+        </FocusIn>
+        <FocusIn
+          as="a"
           href="#leave-note-title"
           class="inline-flex items-center justify-center gap-2 rounded-full border border-border bg-background px-5 py-2 text-sm font-medium text-foreground transition-colors hover:border-accent/40 hover:text-accent"
+          delay={80}
         >
           {p.writeNote}
           <ArrowUpRight class="size-4" size={16} />
-        </a>
-      </FocusIn>
+        </FocusIn>
+      </div>
     </section>
   </main>
 
