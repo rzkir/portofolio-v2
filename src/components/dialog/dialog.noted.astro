@@ -22,14 +22,10 @@ const deleteDialogId = "guest-note-delete-dialog";
 <UiDialog id={editDialogId} class="max-w-lg overflow-y-auto">
   <article class="px-6 py-8 sm:px-10 sm:py-10">
     <header class="mb-8 border-b border-border pb-6">
-      <p
-        class="mb-2 font-mono text-[10px] tracking-[0.2em] text-accent uppercase"
-      >
+      <p class="mb-2 font-mono text-[10px] tracking-[0.2em] text-accent uppercase">
         {p.editDialogEyebrow}
       </p>
-      <h2 class="font-display text-3xl tracking-tight">
-        {p.editDialogTitle}
-      </h2>
+      <h2 class="font-display text-3xl tracking-tight">{p.editDialogTitle}</h2>
     </header>
 
     <form id="noted-edit-form" class="space-y-8">
@@ -77,8 +73,7 @@ const deleteDialogId = "guest-note-delete-dialog";
       <p
         id="noted-edit-error"
         class="hidden font-mono text-xs text-destructive"
-      >
-      </p>
+      ></p>
 
       <div class="flex justify-end gap-6">
         <Button
@@ -95,9 +90,7 @@ const deleteDialogId = "guest-note-delete-dialog";
           variant="ghost"
           class="group gap-3 rounded-none px-0 py-0 font-mono text-xs tracking-[0.24em] text-foreground cursor-pointer uppercase hover:bg-transparent hover:text-accent"
         >
-          <span data-noted-edit-submit-label>
-            {p.editDialogSubmit}
-          </span>
+          <span data-noted-edit-submit-label>{p.editDialogSubmit}</span>
           <span
             data-noted-edit-submit-idle
             class="transition-transform group-hover:translate-x-1"

@@ -4,7 +4,9 @@ import Layout from "@/layouts/Layout.astro";
 import Header from "@/layouts/Header.astro";
 import Footer from "@/layouts/Footer.astro";
 import CvDialog from "@/components/dialog/dialog.cv.astro";
-import CodingStats from "@/components/coding-stats.astro";
+import ArrowUpRight from "@/components/svg/arrow-up-right.astro";
+import StatIcon from "@/components/svg/stat-icon.astro";
+import Progress from "@/components/ui/progress.astro";
 import { cloudinary } from "@/lib/cloudnary";
 import { fetchProjectsPage } from "@/utils/FetchProjects";
 import { getCodingStatsView } from "@/service/github-stats.service";
@@ -31,6 +33,22 @@ const [projectCount, certificationCount, careers, notes, codingStats] =
     getGuestNotes(),
     getCodingStatsView(locale),
   ]);
+
+const board = codingStats?.board;
+const cs = m.codingStats;
+const heatLevels = [
+  "coding-stats__heat-0",
+  "coding-stats__heat-1",
+  "coding-stats__heat-2",
+  "coding-stats__heat-3",
+  "coding-stats__heat-4",
+] as const;
+const metricBorders = [
+  "border-r border-b lg:border-b-0",
+  "border-b lg:border-r lg:border-b-0",
+  "border-r",
+  "",
+];
 
 const preview = notes.slice(0, 2);
 const noteCount = String(notes.length).padStart(2, "0");
@@ -261,117 +279,6 @@ const columns = durations.map((duration, index) => ({
         ></p>
       </div>
     </section>
-
-    <script>
-      function bindHero(root: HTMLElement) {
-        if (root.dataset.bound === "true") return;
-        root.dataset.bound = "true";
-
-        const closeLabel = root.dataset.closeLabel ?? "";
-        const lightbox = root.querySelector<HTMLElement>(
-          "[data-hero-lightbox]",
-        );
-        const image = root.querySelector<HTMLImageElement>(
-          "[data-hero-lightbox-img]",
-        );
-        const caption = root.querySelector<HTMLElement>(
-          "[data-hero-lightbox-caption]",
-        );
-
-        const close = () => {
-          if (!lightbox) return;
-          lightbox.hidden = true;
-          document.body.style.overflow = "";
-        };
-
-        root
-          .querySelectorAll<HTMLElement>(".hero-wall-col")
-          .forEach((column) => {
-            const sets = [
-              ...column.querySelectorAll<HTMLElement>(".hero-wall-set"),
-            ];
-            const primary = sets[0];
-            if (!primary) return;
-            const seeds = [...primary.children];
-            if (seeds.length === 0) return;
-
-            let guard = 0;
-            while (
-              primary.offsetHeight < column.clientHeight + 8 &&
-              guard < 24
-            ) {
-              seeds.forEach((node) => {
-                sets.forEach((set) => set.appendChild(node.cloneNode(true)));
-              });
-              guard += 1;
-            }
-
-            sets[1]
-              ?.querySelectorAll<HTMLButtonElement>("button")
-              .forEach((button) => {
-                button.tabIndex = -1;
-              });
-
-            const track = column.querySelector<HTMLElement>(".hero-wall-track");
-            const shift = Math.ceil(primary.getBoundingClientRect().height);
-            if (track && shift > 0) {
-              track.style.setProperty("--wall-shift", `${shift}px`);
-            }
-          });
-        root.classList.add("is-ready");
-
-        const counters = [
-          ...root.querySelectorAll<HTMLElement>("[data-count]"),
-        ];
-        if (counters.length > 0) {
-          const reduced = window.matchMedia(
-            "(prefers-reduced-motion: reduce)",
-          ).matches;
-          const started = performance.now();
-          const tick = (now: number) => {
-            const progress = reduced ? 1 : Math.min(1, (now - started) / 1400);
-            const eased = 1 - (1 - progress) ** 3;
-            for (const node of counters) {
-              const target = Number(node.dataset.count ?? 0);
-              node.textContent = String(Math.round(target * eased));
-            }
-            if (progress < 1) requestAnimationFrame(tick);
-          };
-          requestAnimationFrame(tick);
-        }
-
-        root.addEventListener("click", (event) => {
-          const button = (
-            event.target as Element | null
-          )?.closest<HTMLButtonElement>("[data-hero-tile]");
-          if (!button || !lightbox || !image || !caption) return;
-          const full = button.dataset.full ?? "";
-          const tile = button.dataset.src ?? "";
-          const title = button.dataset.title ?? "";
-          image.alt = title;
-          image.src = full || tile;
-          image.onerror = () => {
-            image.onerror = null;
-            if (tile) image.src = tile;
-          };
-          caption.textContent = title ? `${title} · ${closeLabel}` : closeLabel;
-          lightbox.hidden = false;
-          document.body.style.overflow = "hidden";
-        });
-
-        lightbox?.addEventListener("click", close);
-        window.addEventListener("keydown", (event) => {
-          if (event.key === "Escape" && lightbox && !lightbox.hidden) close();
-        });
-      }
-
-      function initHero() {
-        document.querySelectorAll<HTMLElement>("[data-hero]").forEach(bindHero);
-      }
-
-      initHero();
-      document.addEventListener("astro:page-load", initHero);
-    </script>
 
     <section
       id="tentang"
@@ -607,7 +514,388 @@ const columns = durations.map((duration, index) => ({
         </ol>
       </div>
     </section>
-    <CodingStats stats={codingStats} />
+<section
+  id="coding-stats"
+  class="coding-stats scroll-mt-20 border-t border-border"
+  aria-labelledby="coding-stats-title"
+>
+  <div class="mx-auto container px-4 py-24 md:px-6">
+    <div class="grid gap-8 md:grid-cols-[1fr_auto] md:items-end">
+      <div>
+        <FocusIn
+          as="p"
+          class="flex items-center gap-3 font-mono text-xs text-muted-foreground"
+        >
+          <span class="h-px w-8 bg-foreground"></span>
+          {cs.eyebrow}
+        </FocusIn>
+        <FocusIn
+          as="h2"
+          id="coding-stats-title"
+          class="mt-5 font-display text-5xl leading-[1.05] font-normal tracking-[-0.035em] italic md:text-6xl"
+          delay={80}
+        >
+          {cs.titleLead}
+          <span class="text-muted-foreground">{cs.titleMuted}</span>
+        </FocusIn>
+      </div>
+      <FocusIn
+        as="p"
+        class="max-w-sm text-sm leading-7 text-muted-foreground"
+        delay={140}
+      >
+        {board?.lede ?? cs.lede}
+      </FocusIn>
+    </div>
+
+    {!codingStats || !board ? (
+      <div class="mt-12 rounded-2xl border border-border bg-card/40 p-8 text-center">
+        <FocusIn
+          as="p"
+          class="mx-auto max-w-xl text-sm leading-7 text-muted-foreground"
+        >
+          {cs.unavailableBody}
+        </FocusIn>
+        <FocusIn
+          as="a"
+          href="https://github.com/rzkir"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="mt-6 inline-flex items-center gap-1 font-mono text-xs text-foreground"
+          delay={80}
+        >
+          {cs.viewGithubLink}
+          <ArrowUpRight class="size-3" />
+        </FocusIn>
+      </div>
+    ) : (
+      <div class="mt-12 overflow-hidden rounded-2xl border border-border bg-card/40">
+        <div class="flex flex-col gap-5 border-b border-border p-5 sm:flex-row sm:items-center sm:justify-between md:px-7">
+          <a
+            href={codingStats.profile.profileUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="group flex items-center gap-3"
+          >
+            <img
+              src={codingStats.profile.avatarUrl}
+              alt={codingStats.profile.name}
+              width={44}
+              height={44}
+              class="size-11 rounded-full object-cover ring-1 ring-border"
+              loading="lazy"
+              decoding="async"
+            />
+            <span>
+              <FocusIn as="span" class="block text-sm">
+                {codingStats.profile.name}
+              </FocusIn>
+              <FocusIn
+                as="span"
+                class="mt-0.5 flex items-center gap-1 font-mono text-xs text-muted-foreground group-hover:text-foreground"
+                delay={60}
+              >
+                @{codingStats.profile.username}
+                <ArrowUpRight class="size-3" />
+              </FocusIn>
+            </span>
+          </a>
+          <div class="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[11px] text-muted-foreground">
+            <FocusIn as="span" class="flex items-center gap-2" delay={80}>
+              <span class="size-1.5 animate-pulse rounded-full bg-accent"></span>
+              {board.snapshot}
+            </FocusIn>
+            <FocusIn as="span" delay={120}>
+              {board.timezoneLabel}
+            </FocusIn>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 border-b border-border lg:grid-cols-4">
+          {board.metrics.map((metric, index) => (
+            <div
+              class:list={["border-border p-5 md:p-7", metricBorders[index]]}
+            >
+              <div class="flex items-center justify-between gap-3">
+                <FocusIn
+                  as="p"
+                  class="font-mono text-[11px] tracking-wider text-muted-foreground uppercase"
+                  delay={index * 40}
+                >
+                  {metric.label}
+                </FocusIn>
+                <StatIcon
+                  name={metric.icon}
+                  class="size-4 text-muted-foreground"
+                />
+              </div>
+              <FocusIn
+                as="p"
+                class="mt-6 text-3xl font-light tracking-tight tabular-nums md:text-4xl"
+                delay={60 + index * 40}
+              >
+                {metric.value}
+              </FocusIn>
+              <FocusIn
+                as="p"
+                class="mt-2 text-xs text-muted-foreground"
+                delay={100 + index * 40}
+              >
+                {metric.note}
+              </FocusIn>
+            </div>
+          ))}
+        </div>
+
+        <div class="grid lg:grid-cols-12">
+          <div class="border-b border-border p-5 md:p-7 lg:col-span-8 lg:border-r lg:border-b-0 flex flex-col justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <FocusIn
+                  as="p"
+                  class="font-mono text-[11px] tracking-wider text-muted-foreground uppercase"
+                >
+                  {cs.contributionWeeks.replace(
+                    "{count}",
+                    String(codingStats.heatmapWeekCount),
+                  )}
+                </FocusIn>
+                <FocusIn as="p" class="mt-2 text-sm" delay={60}>
+                  {board.consistency}
+                </FocusIn>
+              </div>
+              <FocusIn
+                as="span"
+                class="font-mono text-xs text-muted-foreground"
+                delay={100}
+              >
+                {board.yearBadge}
+              </FocusIn>
+            </div>
+
+            <div class="mt-8 overflow-x-auto pb-3">
+              <div
+                role="img"
+                aria-label={board.heatmapAria}
+                class="grid min-w-171.5 grid-flow-col grid-rows-7 gap-0.75"
+              >
+                {codingStats.heatmapCells.map((cell, index) => (
+                  <span
+                    class:list={[
+                      "size-2.5 rounded-[2px]",
+                      heatLevels[cell.level] ?? heatLevels[0],
+                      cell.level > 0 && "coding-stats__lamp",
+                    ]}
+                    style={
+                      cell.level > 0
+                        ? `--lamp: ${(index * 7 + cell.level) % 18}`
+                        : undefined
+                    }
+                    title={
+                      cell.date
+                        ? cs.heatmapContribution
+                            .replace("{date}", cell.date)
+                            .replace("{count}", String(cell.count))
+                        : undefined
+                    }
+                  />
+                ))}
+              </div>
+            </div>
+
+            <div class="mt-3 flex items-center justify-between font-mono text-[10px] text-muted-foreground">
+              <FocusIn as="span">{board.rangeLabel}</FocusIn>
+              <span class="flex items-center gap-2">
+                {cs.heatmapLess}
+                {heatLevels.map((level) => (
+                  <span class:list={["size-2.5 rounded-[2px]", level]} />
+                ))}
+                {cs.heatmapMore}
+              </span>
+            </div>
+          </div>
+
+          <div class="p-5 md:p-7 lg:col-span-4">
+            <div class="flex items-center justify-between">
+              <FocusIn
+                as="p"
+                class="font-mono text-[11px] tracking-wider text-muted-foreground uppercase"
+              >
+                {board.languagesHeading}
+              </FocusIn>
+              <FocusIn
+                as="span"
+                class="font-mono text-xs text-muted-foreground"
+                delay={60}
+              >
+                {board.languageTotalLabel}
+              </FocusIn>
+            </div>
+            <div class="mt-7 space-y-5">
+              {board.languages.map((language) => (
+                <div>
+                  <div class="flex items-baseline justify-between gap-4 text-sm">
+                    <FocusIn as="span">
+                      {language.name}
+                      <span class="ml-1 font-mono text-xs text-muted-foreground">
+                        {language.percentLabel}%
+                      </span>
+                    </FocusIn>
+                    <FocusIn
+                      as="span"
+                      class="font-mono text-[11px] text-muted-foreground"
+                      delay={40}
+                    >
+                      {language.time}
+                    </FocusIn>
+                  </div>
+                  <Progress
+                    class="mt-2"
+                    value={language.percent}
+                    aria-label={`${language.name} ${language.percentLabel}%`}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div class="grid border-t border-border lg:grid-cols-12">
+          <div class="border-b border-border p-5 md:p-7 lg:col-span-5 lg:border-r lg:border-b-0">
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <FocusIn
+                  as="p"
+                  class="font-mono text-[11px] tracking-wider text-muted-foreground uppercase"
+                >
+                  {board.dailyRhythm} · GitHub
+                </FocusIn>
+                <FocusIn as="p" class="mt-2 text-sm" delay={60}>
+                  {cs.rhythmLead}{" "}
+                  <span class="text-accent">{board.rhythmAverage}</span>{" "}
+                  {board.perDay}
+                </FocusIn>
+              </div>
+              <FocusIn
+                as="span"
+                class="text-right font-mono text-[11px] text-muted-foreground"
+                delay={100}
+              >
+                {board.bestLabel}
+                <br />
+                <span class="text-foreground">{board.rhythmBest}</span>
+              </FocusIn>
+            </div>
+            <div
+              class="mt-8 flex h-72 items-end gap-2.5 sm:gap-3"
+              role="img"
+              aria-label={board.rhythmAria}
+            >
+              {board.days.map((day, index) => (
+                <div class="flex h-full min-w-0 flex-1 flex-col justify-end text-center">
+                  <div class="relative min-h-0 w-full flex-1">
+                    <div
+                      class="absolute inset-x-0 bottom-0 mx-auto w-full max-w-8"
+                      style={`height: ${day.height}%; max-height: calc(100% - 0.9rem)`}
+                    >
+                      <span class="absolute inset-x-0 bottom-full mb-1.5 font-mono text-[9px] text-muted-foreground">
+                        {day.count}
+                      </span>
+                      <div
+                        class="coding-stats__column h-full rounded-t-sm bg-foreground"
+                        style={`--i: ${index}`}
+                      />
+                    </div>
+                  </div>
+                  <span class="mt-2 shrink-0 font-mono text-[10px] text-muted-foreground">
+                    {day.label}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div class="p-5 md:p-7 lg:col-span-7">
+            <div class="flex items-center justify-between gap-4">
+              <FocusIn
+                as="p"
+                class="font-mono text-[11px] tracking-wider text-muted-foreground uppercase"
+              >
+                {board.recentReposLabel}
+              </FocusIn>
+              <FocusIn
+                as="a"
+                href={`https://github.com/${codingStats.profile.username}?tab=repositories`}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+                delay={60}
+              >
+                {board.viewGithub}
+                <ArrowUpRight class="size-3" />
+              </FocusIn>
+            </div>
+            <ul class="mt-4">
+              {board.repos.map((repo) => (
+                <li class="border-t border-border first:border-0">
+                  <a
+                    href={repo.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="group grid grid-cols-[1fr_auto] items-center gap-4 py-3.5"
+                  >
+                    <div class="flex min-w-0 items-center gap-3">
+                      <StatIcon
+                        name="folder"
+                        class="size-4 flex-none text-muted-foreground"
+                      />
+                      <div class="min-w-0">
+                        <FocusIn
+                          as="p"
+                          class="truncate text-sm group-hover:text-accent"
+                        >
+                          {repo.name}
+                        </FocusIn>
+                        <FocusIn
+                          as="p"
+                          class="mt-1 font-mono text-[10px] text-muted-foreground"
+                          delay={40}
+                        >
+                          {repo.meta}
+                        </FocusIn>
+                      </div>
+                    </div>
+                    <FocusIn
+                      as="span"
+                      class="font-mono text-[10px] text-muted-foreground"
+                      delay={60}
+                    >
+                      {repo.date}
+                    </FocusIn>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-4 border-t border-border px-5 py-4 font-mono text-[11px] text-muted-foreground md:px-7">
+          <FocusIn as="span" class="flex items-center gap-2">
+            <StatIcon name="github" class="size-4" />
+            {board.footerRepos}
+          </FocusIn>
+          <FocusIn as="span" delay={40}>
+            {board.footerSocial}
+          </FocusIn>
+          <FocusIn as="span" delay={80}>
+            {board.footerAi}
+          </FocusIn>
+        </div>
+      </div>
+    )}
+  </div>
+</section>
+
 
     <section
       id="catatan"
@@ -686,48 +974,8 @@ const columns = durations.map((duration, index) => ({
 </Layout>
 
 <script>
-  function bindCareer(root: HTMLElement) {
-    if (root.dataset.bound === "true") return;
-    root.dataset.bound = "true";
+  import { initHomePage } from "@/service/home.service";
 
-    const items = [...root.querySelectorAll<HTMLElement>("[data-career-item]")];
-    if (items.length === 0) return;
-
-    const sync = () => {
-      const trigger = window.innerHeight * 0.42;
-      let active = 0;
-
-      items.forEach((item, index) => {
-        if (item.getBoundingClientRect().top <= trigger) active = index;
-      });
-
-      items.forEach((item, index) => {
-        const on = index === active;
-        item.classList.toggle("is-active", on);
-        if (on) item.setAttribute("data-active", "true");
-        else item.removeAttribute("data-active");
-      });
-    };
-
-    sync();
-    window.addEventListener("scroll", sync, { passive: true });
-    window.addEventListener("resize", sync);
-
-    document.addEventListener(
-      "astro:before-preparation",
-      () => {
-        window.removeEventListener("scroll", sync);
-        window.removeEventListener("resize", sync);
-        root.dataset.bound = "false";
-      },
-      { once: true },
-    );
-  }
-
-  function initCareer() {
-    document.querySelectorAll<HTMLElement>("[data-career]").forEach(bindCareer);
-  }
-
-  initCareer();
-  document.addEventListener("astro:page-load", initCareer);
+  initHomePage();
+  document.addEventListener("astro:page-load", initHomePage);
 </script>

@@ -1,5 +1,6 @@
 ---
 import SafeImage from "@/components/helper/image.helper.astro";
+import FocusIn from "@/components/helper/animation.helper.astro";
 import Sheet from "@/components/helper/sheet.helper.astro";
 import AchievementDialog from "@/components/dialog/dialog.achievements.astro";
 import ArrowUpRight from "@/components/svg/arrow-up-right.astro";
@@ -42,40 +43,61 @@ const dockClass =
   <Header />
 
   <main>
-    <section class="mx-auto w-full container px-6 pb-14 pt-36 md:pb-20">
+    <section class="mx-auto w-full container px-6 pb-14 pt-36">
       <div class="grid items-end gap-8 lg:grid-cols-[1fr_390px]">
         <div>
-          <p class="flex items-center gap-3 text-sm text-muted-foreground">
+          <FocusIn
+            as="p"
+            inViewMargin="0px"
+            class="flex items-center gap-3 text-sm text-muted-foreground"
+          >
             <span class="h-px w-8 bg-foreground"></span>
             {m.achievementsPage.eyebrow}
-          </p>
-          <h1 class="mt-5 text-6xl font-normal leading-[0.98] tracking-[-0.045em] sm:text-7xl md:text-8xl">
+          </FocusIn>
+          <FocusIn
+            as="h1"
+            inViewMargin="0px"
+            class="mt-5 text-6xl font-normal leading-[0.98] tracking-[-0.045em] sm:text-7xl md:text-8xl"
+            delay={80}
+          >
             {title}
             <span class="text-accent">.</span>
-          </h1>
+          </FocusIn>
         </div>
         <div class="lg:pb-1">
-          <p class="text-base leading-7 text-muted-foreground">
+          <FocusIn
+            as="p"
+            inViewMargin="0px"
+            class="text-base leading-7 text-muted-foreground"
+            delay={140}
+          >
             {m.achievementsPage.subtitle.replace(
               "{count}",
               String(credentials.length),
             )}
-          </p>
+          </FocusIn>
           <div class="mt-6 flex flex-wrap items-center gap-4 border-t border-border pt-4 font-mono text-xs text-muted-foreground">
-            <span class="text-foreground">
+            <FocusIn
+              as="span"
+              inViewMargin="0px"
+              class="text-foreground"
+              delay={180}
+            >
               {m.achievementsPage.certs.replace("{count}", total)}
-            </span>
+            </FocusIn>
             <span class="h-1 w-1 rounded-full bg-muted-foreground"></span>
-            <span>
+            <FocusIn as="span" inViewMargin="0px" delay={220}>
               {m.achievementsPage.issuers.replace(
                 "{count}",
                 String(issuers.length),
               )}
-            </span>
+            </FocusIn>
             {yearRange && (
               <>
                 <span class="h-1 w-1 rounded-full bg-muted-foreground"></span>
-                <span>{yearRange}</span>
+                <FocusIn as="span" inViewMargin="0px" delay={260}>
+                  {yearRange}
+                </FocusIn>
               </>
             )}
           </div>
@@ -166,16 +188,18 @@ const dockClass =
                 type="button"
                 data-credential-issuer="all"
                 aria-pressed="true"
-                class={chipClass}
+                class:list={["credential-chip", chipClass]}
+                style="--i:0"
               >
                 {m.achievementsPage.all}
               </button>
-              {issuers.map((issuer) => (
+              {issuers.map((issuer, index) => (
                 <button
                   type="button"
                   data-credential-issuer={issuer}
                   aria-pressed="false"
-                  class={chipClass}
+                  class:list={["credential-chip", chipClass]}
+                  style={`--i:${index + 1}`}
                 >
                   {issuer}
                 </button>
@@ -211,9 +235,10 @@ const dockClass =
           data-credential-list
           class="grid gap-x-7 gap-y-12 sm:grid-cols-2 lg:grid-cols-3"
         >
-          {credentials.map((item) => (
+          {credentials.map((item, index) => (
             <article
-              class="group"
+              class="credential-rise group"
+              style={`--i:${Math.min(index, 8)}`}
               data-credential-item
               data-credential-title={item.title}
               data-credential-issuer={item.issuer}
@@ -326,22 +351,28 @@ const dockClass =
     <section class="mx-auto w-full container px-6">
       <div class="flex flex-col justify-between gap-8 border-y border-border py-12 md:flex-row md:items-center">
         <div>
-          <p class="font-mono text-xs text-muted-foreground">
+          <FocusIn as="p" class="font-mono text-xs text-muted-foreground">
             {m.common.collaboration}
-          </p>
-          <h2 class="mt-4 max-w-2xl text-3xl leading-tight md:text-4xl">
+          </FocusIn>
+          <FocusIn
+            as="h2"
+            class="mt-4 max-w-2xl text-3xl leading-tight md:text-4xl"
+            delay={80}
+          >
             {m.achievementsPage.ctaTitle}
-          </h2>
+          </FocusIn>
         </div>
-        <a
+        <FocusIn
+          as="a"
           href="/#kontak"
           data-cursor="focus"
           data-cursor-label="Email"
           class="inline-flex w-fit items-center gap-2 rounded-full bg-foreground px-5 py-3 text-sm text-background transition hover:opacity-90"
+          delay={140}
         >
           {ctaLabel}
           <ArrowUpRight class="size-4" size={16} />
-        </a>
+        </FocusIn>
       </div>
     </section>
   </main>
@@ -509,3 +540,22 @@ const dockClass =
   initCredentialArchive();
   document.addEventListener("astro:page-load", initCredentialArchive);
 </script>
+
+<style>
+  .credential-rise,
+  .credential-chip {
+    animation: credential-rise 0.6s cubic-bezier(0.32, 0.72, 0, 1) both;
+    animation-delay: calc(var(--i, 0) * 35ms);
+  }
+
+  @keyframes credential-rise {
+    from {
+      opacity: 0;
+      translate: 0 14px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+</style>

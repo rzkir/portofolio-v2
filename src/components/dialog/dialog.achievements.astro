@@ -1,6 +1,5 @@
 ---
 import UiDialog from "@/components/ui/dialog.astro";
-import ArrowUpRight from "@/components/svg/arrow-up-right.astro";
 import { getLocale, getMessages } from "@/lib/i18n";
 
 const m = getMessages(getLocale(Astro)).achievementsPage;
@@ -17,16 +16,6 @@ const m = getMessages(getLocale(Astro)).achievementsPage;
         class="max-h-[65dvh] w-full object-contain"
       />
     </div>
-    <a
-      data-credential-dialog-full
-      href="#"
-      target="_blank"
-      rel="noreferrer"
-      class="inline-flex w-fit items-center gap-2 rounded-full border border-border px-4 py-2 text-sm transition hover:border-foreground/40"
-    >
-      {m.openFull}
-      <ArrowUpRight class="size-4" size={16} />
-    </a>
   </div>
 </UiDialog>
 
